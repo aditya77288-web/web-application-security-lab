@@ -1,0 +1,5 @@
+{
+  "name": "Web Application Security Lab",
+  "description": "OWASP Juice Shop security assessment report, Burp Suite evidence gallery, and interactive SQL injection prevention demonstration migrated from Python to Node.js.",
+  "requestFramePermissions": []
+}

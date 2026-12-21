@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Web Application Security Lab</title>
+    <meta
+      name="description"
+      content="OWASP Juice Shop security assessment report, Burp Suite evidence gallery, and interactive SQL injection prevention demonstration migrated from Python to Node.js."
+    />
+    <meta property="og:title" content="Web Application Security Lab" />
+    <meta
+      property="og:description"
+      content="OWASP Juice Shop security assessment report, Burp Suite evidence gallery, and interactive SQL injection prevention demonstration migrated from Python to Node.js."
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <div>
+          <p class="eyebrow">Cybersecurity Portfolio Lab</p>
+          <h1 id="lab-title">Web Application Security Assessment &amp; Hardening Lab</h1>
+          <p class="subtitle" id="lab-subtitle">
+            OWASP Juice Shop Manual Assessment &amp; Secure SQL Coding Demonstration
+          </p>
+        </div>
+        <div class="header-actions">
+          <a class="btn btn-primary" href="/api/report">Download Report (.docx)</a>
+        </div>
+      </div>
+      <nav class="tab-nav container" aria-label="Lab sections">
+        <button class="tab-btn is-active" type="button" data-tab="overview">Overview &amp; Findings</button>
+        <button class="tab-btn" type="button" data-tab="demo">SQL Prevention Demo</button>
+        <button class="tab-btn" type="button" data-tab="evidence">Evidence Gallery (5)</button>
+        <button class="tab-btn" type="button" data-tab="report">Methodology &amp; Limitations</button>
+      </nav>
+    </header>
+
+    <main class="container main-content">
+      <section class="tab-panel is-active" id="tab-overview" aria-label="Overview and findings">
+        <div class="notice-banner" id="auth-notice"></div>
+
+        <div class="meta-grid" id="meta-grid"></div>
+
+        <section class="card">
+          <h2>Executive Summary</h2>
+          <div id="exec-summary" class="prose"></div>
+        </section>
+
+        <section class="section-block">
+          <h2>Key Findings &amp; Test Outcomes</h2>
+          <div id="findings-list" class="findings-grid"></div>
+        </section>
+
+        <section class="card">
+          <h2>Product-Search Test Matrix</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Test Input</th>
+                  <th>Observed Response</th>
+                  <th>Interpretation</th>
+                </tr>
+              </thead>
+              <tbody id="test-matrix-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-demo" aria-label="SQL injection prevention demonstration">
+        <section class="card">
+          <div class="card-head-row">
+            <div>
+              <h2>Interactive SQL Injection Prevention Demo</h2>
+              <p class="muted">
+                Migrated from <code>scripts/secure_sql_demo.py</code> to an isolated in-memory Node.js simulation.
+                Compares unsafe string concatenation against parameterized query binding across the three demo rows:
+                <code>alice</code>, <code>bob</code>, and <code>charlie</code>.
+              </p>
+            </div>
+            <span class="badge badge-neutral">Isolated Demo</span>
+          </div>
+
+          <form id="sql-demo-form" class="demo-form">
+            <label for="username-input" class="form-label">Test username input</label>
+            <div class="input-row">
+              <input
+                id="username-input"
+                name="username"
+                type="text"
+                maxlength="200"
+                value="' OR '1'='1' --"
+                placeholder="Enter a username or SQL-like string"
+                autocomplete="off"
+              />
+              <button class="btn btn-primary" type="submit">Run Comparison</button>
+            </div>
+            <div class="preset-row">
+              <span class="preset-label">Presets:</span>
+              <button class="btn btn-ghost preset-btn" type="button" data-input="alice">alice</button>
+              <button class="btn btn-ghost preset-btn" type="button" data-input="' OR '1'='1' --">
+                ' OR '1'='1' --
+              </button>
+              <button class="btn btn-ghost preset-btn" type="button" data-input="'">' (single quote)</button>
+              <button class="btn btn-ghost preset-btn" type="button" data-input="bob">bob</button>
+            </div>
+          </form>
+
+          <div id="interactive-result" class="comparison-grid"></div>
+        </section>
+
+        <section class="card">
+          <h2>Baseline Script Run (Default Cases)</h2>
+          <p class="muted">
+            Matches the output captured in <code>Evidence-02-SQL-Injection-Prevention-Demo.png</code>.
+          </p>
+          <div id="default-runs" class="default-runs"></div>
+          <p class="conclusion-box" id="demo-conclusion"></p>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-evidence" aria-label="Evidence gallery">
+        <div class="section-intro">
+          <h2>Recorded Evidence Screenshots</h2>
+          <p class="muted">
+            Click any screenshot captured during the local OWASP Juice Shop assessment or isolated demo run to inspect it at full size.
+          </p>
+        </div>
+        <div id="evidence-grid" class="evidence-grid"></div>
+      </section>
+
+      <section class="tab-panel" id="tab-report" aria-label="Methodology and limitations">
+        <div class="two-col">
+          <section class="card">
+            <h2>Objectives</h2>
+            <ul id="objectives-list" class="clean-list"></ul>
+          </section>
+
+          <section class="card">
+            <h2>Remediation &amp; Retest Plan</h2>
+            <ol id="retest-list" class="clean-list"></ol>
+          </section>
+        </div>
+
+        <section class="card">
+          <h2>Tools &amp; Lab Architecture</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tool</th>
+                  <th>Purpose</th>
+                </tr>
+              </thead>
+              <tbody id="tools-body"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <div class="two-col">
+          <section class="card">
+            <h2>Limitations</h2>
+            <ul id="limitations-list" class="clean-list"></ul>
+          </section>
+
+          <section class="card">
+            <h2>Accurate Reporting Language</h2>
+            <div id="reporting-language" class="quote-stack"></div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Local training assessment documentation — OWASP Juice Shop (http://localhost:3000)</span>
+        <span>Test only systems you own or have explicit authorization to assess.</span>
+      </div>
+    </footer>
+
+    <dialog id="lightbox-dialog" class="lightbox">
+      <div class="lightbox-head">
+        <div>
+          <h3 id="lightbox-title"></h3>
+          <p id="lightbox-subtitle" class="muted"></p>
+        </div>
+        <button id="lightbox-close" class="btn btn-ghost" type="button" aria-label="Close preview">Close</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-image" alt="" />
+      </div>
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </dialog>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
