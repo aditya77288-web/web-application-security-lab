@@ -128,14 +128,17 @@ export function renderOverviewView(container, dashboard, actions = {}) {
   );
 
   const metaLine = el('div', 'hero-meta-line');
+  const asmCount = totals.assessments ?? 0;
+  const openCount = totals.open ?? 0;
+  const retestCount = totals.retestCount ?? 0;
   metaLine.append(
-    el('span', '', `${totals.assessments ?? 0} assessments`),
+    el('span', '', `${asmCount} ${asmCount === 1 ? 'assessment' : 'assessments'}`),
     el('span', '', '·'),
-    el('span', '', `${totals.open ?? 0} open findings`),
+    el('span', '', `${openCount} open ${openCount === 1 ? 'finding' : 'findings'}`),
     el('span', '', '·'),
     el('span', '', `${totals.evidenceCount ?? 0} vault evidence`),
     el('span', '', '·'),
-    el('span', '', `${totals.retestCount ?? 0} retests`)
+    el('span', '', `${retestCount} ${retestCount === 1 ? 'retest' : 'retests'}`)
   );
   heroMain.append(metaLine);
 

@@ -1,6 +1,5 @@
 import {
   deleteReportRecord,
-  fetchReportPreviewHtml,
   generateReport,
   verifyReportIntegrity,
 } from '../api.js';
@@ -55,7 +54,7 @@ function buildSeveritySummaryText(summary) {
   return `${summary.findings} total (${parts.join(' · ')})`;
 }
 
-export function openReportPreviewModal({ title, subtitle, htmlContent, report = null, onDeleted = null }) {
+export function openReportPreviewModal({ title, subtitle, previewUrl = null, htmlContent = null, report = null, onDeleted = null }) {
   const body = el('div', 'report-preview-body');
 
   if (report) {
@@ -115,20 +114,25 @@ export function openReportPreviewModal({ title, subtitle, htmlContent, report = 
     );
   }
 
-  // Empty sandbox attribute strictly blocks scripts, forms, popups, and same-origin access
+  // Empty sandbox attribute strictly blocks scripts, forms, popups, and same-origin access.
+  // Loading via src uses the preview route's dedicated HTML_PREVIEW_CSP header so report styles apply safely.
   const frameWrap = el('div', 'report-frame-wrap');
   const iframe = el('iframe', 'report-preview-frame');
   iframe.setAttribute('sandbox', '');
   iframe.title = title || 'Security assessment report preview';
-  iframe.srcdoc = htmlContent;
+  if (previewUrl) {
+    iframe.src = previewUrl;
+  } else if (htmlContent) {
+    iframe.srcdoc = htmlContent;
+  }
   frameWrap.append(iframe);
   body.append(frameWrap);
 
-  const footer = el('div', 'inline-actions');
+  const footerNodes = [];
   if (report) {
     const dlLink = el('a', 'btn btn-luminous btn-sm', `Download ${report.format.toUpperCase()}`);
     dlLink.href = report.downloadUrl;
-    footer.append(dlLink);
+    footerNodes.push(dlLink);
 
     if (onDeleted) {
       const delBtn = el('button', 'btn btn-danger btn-sm', 'Delete');
@@ -138,7 +142,7 @@ export function openReportPreviewModal({ title, subtitle, htmlContent, report = 
           title: `Delete Report ${report.id}?`,
           message: `Remove generated ${report.format.toUpperCase()} report "${report.title}" (${report.versionLabel}) from history and disk? Source assessments, findings, evidence, retests, and the original .docx report remain untouched.`,
           confirmLabel: 'Delete Report',
-          danger: true,
+          destructive: true,
           onConfirm: async () => {
             await deleteReportRecord(report.id);
             showToast(`Deleted report ${report.id}`);
@@ -146,21 +150,21 @@ export function openReportPreviewModal({ title, subtitle, htmlContent, report = 
           },
         });
       });
-      footer.append(delBtn);
+      footerNodes.push(delBtn);
     }
   }
 
   const closeBtn = el('button', 'btn btn-glass btn-sm', 'Close');
   closeBtn.type = 'button';
   closeBtn.addEventListener('click', closeModal);
-  footer.append(closeBtn);
+  footerNodes.push(closeBtn);
 
   openModal({
     title,
     subtitle,
-    body,
-    footer,
-    wide: true,
+    bodyNodes: [body],
+    footerNodes,
+    size: 'wide',
   });
 }
 
@@ -172,8 +176,8 @@ export function openGenerateReportModal({ assessments, reference, onGenerated })
     openModal({
       title: 'Generate Assessment Report',
       subtitle: 'No assessments available',
-      body: el('p', 'modal-copy', 'Create an assessment first before generating a report.'),
-      compact: true,
+      bodyNodes: [el('p', 'modal-copy', 'Create an assessment first before generating a report.')],
+      size: 'compact',
     });
     return;
   }
@@ -292,27 +296,25 @@ export function openGenerateReportModal({ assessments, reference, onGenerated })
     }
   };
 
-  previewBtn.addEventListener('click', async () => {
+  previewBtn.addEventListener('click', () => {
     feedback.textContent = '';
-    previewBtn.disabled = true;
-    submitBtn.disabled = true;
-    previewBtn.textContent = 'Rendering...';
-    try {
-      const payload = readPayload('html');
-      const html = await fetchReportPreviewHtml(payload);
-      const asm = assessments.find((a) => a.id === payload.assessmentId);
-      openReportPreviewModal({
-        title: payload.title || `${asm?.name || payload.assessmentId} — Live Preview`,
-        subtitle: `${payload.assessmentId} · Unsaved HTML Snapshot`,
-        htmlContent: html,
-      });
-    } catch (err) {
-      feedback.textContent = err.message || 'Failed to render live preview.';
-    } finally {
-      previewBtn.disabled = false;
-      submitBtn.disabled = false;
-      previewBtn.textContent = 'Live Preview';
-    }
+    const payload = readPayload('html');
+    const params = new URLSearchParams({
+      assessmentId: payload.assessmentId,
+      title: payload.title,
+      classificationLabel: payload.classificationLabel,
+      preparedBy: payload.preparedBy,
+      executiveNote: payload.executiveNote,
+      includeEvidenceImages: String(payload.includeEvidenceImages),
+      includeRetests: String(payload.includeRetests),
+      includeMethodology: String(payload.includeMethodology),
+    });
+    const asm = assessments.find((a) => a.id === payload.assessmentId);
+    openReportPreviewModal({
+      title: payload.title || `${asm?.name || payload.assessmentId} — Live Preview`,
+      subtitle: `${payload.assessmentId} · Unsaved HTML Snapshot`,
+      previewUrl: `/api/v1/reports/preview?${params.toString()}`,
+    });
   });
 
   form.addEventListener('submit', (event) => {
@@ -321,15 +323,12 @@ export function openGenerateReportModal({ assessments, reference, onGenerated })
   });
   submitBtn.addEventListener('click', doGenerate);
 
-  const footer = el('div', 'inline-actions');
-  footer.append(cancelBtn, previewBtn, submitBtn);
-
   openModal({
     title: 'Generate Professional Security Report',
     subtitle: 'Data is sourced strictly from SQLite records — missing fields display as "Not recorded"',
-    body: form,
-    footer,
-    wide: true,
+    bodyNodes: [form],
+    footerNodes: [cancelBtn, previewBtn, submitBtn],
+    size: 'wide',
   });
 }
 
@@ -453,20 +452,15 @@ export function renderReportsView(container, reports, reportStats, { assessments
   listPlane.append(tableHost);
   container.append(listPlane);
 
-  const handlePreview = async (report) => {
-    try {
-      const url = report.format === 'pdf' ? `${report.previewUrl}?mode=html` : report.previewUrl;
-      const html = await fetchReportPreviewHtml(url);
-      openReportPreviewModal({
-        title: `${report.title}`,
-        subtitle: `${report.id} · ${report.assessmentRef} · ${report.versionLabel}`,
-        htmlContent: html,
-        report,
-        onDeleted: onRefresh,
-      });
-    } catch (err) {
-      showToast(err.message || 'Unable to preview report.', 'error');
-    }
+  const handlePreview = (report) => {
+    const url = report.format === 'pdf' ? `${report.previewUrl}?mode=html` : report.previewUrl;
+    openReportPreviewModal({
+      title: `${report.title}`,
+      subtitle: `${report.id} · ${report.assessmentRef} · ${report.versionLabel}`,
+      previewUrl: url,
+      report,
+      onDeleted: onRefresh,
+    });
   };
 
   const renderTable = () => {
@@ -565,7 +559,7 @@ export function renderReportsView(container, reports, reportStats, { assessments
           title: `Delete Report ${report.id}?`,
           message: `Permanently delete "${report.title}" (${report.versionLabel}, ${report.format.toUpperCase()})? Source assessment records, findings, evidence, retests, and the original .docx report are never affected.`,
           confirmLabel: 'Delete Report',
-          danger: true,
+          destructive: true,
           onConfirm: async () => {
             await deleteReportRecord(report.id);
             showToast(`Deleted report ${report.id}`);

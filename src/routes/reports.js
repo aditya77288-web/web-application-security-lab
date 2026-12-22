@@ -51,9 +51,22 @@ export function createReportsRouter(store, vaultDir, reportsDir) {
   });
 
   // Live print-friendly HTML preview directly from SQLite before saving
-  router.post('/api/v1/reports/preview', async (req, res, next) => {
+  const handleLivePreview = async (req, res, next) => {
     try {
-      const input = validateReportPayload(req.body, { requireFormat: false });
+      const source =
+        req.method === 'GET'
+          ? {
+              assessmentId: req.query.assessmentId,
+              title: req.query.title || '',
+              classificationLabel: req.query.classificationLabel || '',
+              preparedBy: req.query.preparedBy || '',
+              executiveNote: req.query.executiveNote || '',
+              includeEvidenceImages: req.query.includeEvidenceImages !== 'false',
+              includeRetests: req.query.includeRetests !== 'false',
+              includeMethodology: req.query.includeMethodology !== 'false',
+            }
+          : req.body;
+      const input = validateReportPayload(source, { requireFormat: false });
       const data = await buildReportData(store, vaultDir, {
         ...input,
         format: 'html',
@@ -64,7 +77,10 @@ export function createReportsRouter(store, vaultDir, reportsDir) {
     } catch (err) {
       return next(err);
     }
-  });
+  };
+
+  router.get('/api/v1/reports/preview', handleLivePreview);
+  router.post('/api/v1/reports/preview', handleLivePreview);
 
   // Generate, persist outside public/, and record versioned report metadata
   router.post('/api/v1/reports/generate', async (req, res, next) => {

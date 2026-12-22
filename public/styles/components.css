@@ -283,6 +283,11 @@
   flex-wrap: wrap;
 }
 
+.section-heading-row > div:first-child {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
 .section-title {
   margin: 0;
   font-size: 20px;
@@ -328,6 +333,10 @@
   justify-content: space-between;
   align-items: center;
   gap: 12px;
+}
+
+.error-banner[hidden] {
+  display: none;
 }
 
 /* Context list panel */
@@ -496,7 +505,13 @@ select:focus-visible {
 }
 
 .toolbar-row .field-input {
-  flex: 1 1 240px;
+  flex: 1 1 220px;
+  min-width: 180px;
+}
+
+.toolbar-row .field-select {
+  max-width: 250px;
+  min-width: 0;
 }
 
 .segmented {

@@ -356,15 +356,15 @@ export function generateReportHtml(data) {
     : `<p class="muted">Not recorded</p>`;
 
   const tocItems = [
-    `${secExec}. Executive Summary`,
-    `${secScope}. Assessment Scope &amp; Limitations`,
-    ...(meta.includeMethodology ? ['3. Testing Methodology'] : []),
-    `${secSummary}. Findings Summary &amp; Severity Counts`,
-    `${secDetails}. Detailed Vulnerability Findings`,
-    `${secEvidence}. Evidence Appendix`,
-    ...(meta.includeRetests ? [`${meta.includeMethodology ? 7 : 6}. Retesting Results`] : []),
-    `${secRemediation}. Remediation Recommendations`,
-    `${secConclusion}. Final Conclusion &amp; Disclaimer`,
+    'Executive Summary',
+    'Assessment Scope &amp; Limitations',
+    ...(meta.includeMethodology ? ['Testing Methodology'] : []),
+    'Findings Summary &amp; Severity Counts',
+    'Detailed Vulnerability Findings',
+    'Evidence Appendix',
+    ...(meta.includeRetests ? ['Retesting Results'] : []),
+    'Remediation Recommendations',
+    'Final Conclusion &amp; Disclaimer',
   ];
 
   return `<!DOCTYPE html>
