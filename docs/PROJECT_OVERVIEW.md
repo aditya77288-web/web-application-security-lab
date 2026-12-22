@@ -88,7 +88,7 @@ Verification combines automated integration/security testing with static checks 
   - `F-01` (*Database Error Detail Disclosure / Potential SQL Injection*): `Medium`, `Provisional`, `Open`, unscored (HTTP 500 exposing SQLite error text; does not prove exploitable SQL injection).
   - `T-02` (*Basic Cross-Site Scripting (XSS) Checks*): `Informational`, `Not Demonstrated`, `Open`, unscored (two basic payloads did not trigger alerts; does not prove target-wide XSS absence).
   - `EV-ORIG-01` through `EV-ORIG-05`: Verified identical SHA-256 digests between root historical copies and `evidence/*.png.png`, plus matching `.docx` digest between root and `reports/`.
-- **Automated verification (executed locally in Phase 6)**: See exact command output figures in the final Phase 6 report / `README.md` (`56` tests across `16` suites passing, `0` failed, `0` npm audit vulnerabilities, `55` JS files syntax-checked, `18` required build files verified).
+- **Automated verification (executed locally in Phase 6)**: See exact command output figures in the final Phase 6 report / `README.md` (`56` tests across `16` suites passing, `0` failed, `0` npm audit vulnerabilities, `57` JS files syntax-checked, `18` required build files verified).
 - **Security defect discovered and fixed during Phase 5 testing**: Passing a corrupt PNG with an invalid zlib checksum caused `pdfkit@0.21.0` to hang inside `doc.image()`. Adding structural PNG chunk + `zlib.inflateSync` pre-validation resolved the hang permanently and is covered by a regression test.
 
 ## 11. Limitations

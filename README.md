@@ -250,7 +250,7 @@ npm test         # Runs Node.js test suite (tests/*.test.js)
 npm audit        # Checks npm dependencies for known advisories
 ```
 
-Latest verified suite run: **`56` tests across `16` suites — `56` passed, `0` failed**, **`55` JS files syntax-checked**, **`18` required build files verified**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
+Latest verified suite run: **`56` tests across `16` suites — `56` passed, `0` failed**, **`57` JS files syntax-checked**, **`18` required build files verified**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
 
 ## 19. Screenshots
 

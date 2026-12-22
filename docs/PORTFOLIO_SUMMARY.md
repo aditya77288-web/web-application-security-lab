@@ -46,7 +46,7 @@
 ## Testing Evidence
 
 - **Automated test suite (`npm test`)**: **56 tests across 16 suites — 56 passed, 0 failed** (covers API validation, SQLite CRUD, CVSS v3.1 math, restart persistence, multipart/upload spoofing, symlink refusal, retest locks, HTML/CSS escaping, PDF generation, corrupt-PNG non-hanging regression, SHA-256 tamper detection, and safe deletion).
-- **Syntax & build checks**: `npm run lint` checked **55 JS files** cleanly; `npm run build` verified **18 required files**.
+- **Syntax & build checks**: `npm run lint` checked **57 JS files** cleanly; `npm run build` verified **18 required files**.
 - **Dependency audit**: `npm audit` reported **0 vulnerabilities**; `npm ci` verified reproducible lockfile installation.
 - **CI Pipeline**: `.github/workflows/ci.yml` executes `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
 
