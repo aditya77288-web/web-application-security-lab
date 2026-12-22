@@ -120,6 +120,7 @@ export function openCreateRetestModal({ findings, evidenceItems, reference, pref
     'Policy: A response change alone does not prove remediation. Marking "Successfully Remediated" requires both linked after-test evidence and documented verification details.'
   );
   const errorLine = el('p', 'form-feedback span-full');
+  errorLine.setAttribute('aria-live', 'polite');
 
   form.append(
     makeField('Finding to Retest *', findingSelect, { full: true }),
@@ -331,6 +332,7 @@ export async function openRetestDetailModal(id, { reference, onRefresh }) {
       const applyBtn = el('button', 'btn btn-luminous btn-sm', 'Apply Transition');
       applyBtn.type = 'button';
       const errLine = el('p', 'form-feedback');
+      errLine.setAttribute('aria-live', 'polite');
 
       applyBtn.addEventListener('click', async () => {
         errLine.textContent = '';

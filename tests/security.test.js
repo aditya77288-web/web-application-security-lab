@@ -4,6 +4,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
 import { createApp } from '../src/app.js';
+import { calculateCvss31 } from '../src/services/cvss.js';
+import { sanitizeOriginalFilename } from '../src/services/fileVault.js';
 
 let tempDir;
 let dbFile;
@@ -350,4 +352,95 @@ describe('Security regression tests — assessment, retest, and SQL/XSS invarian
     const del = await jsonReq(`${baseUrl}/api/v1/findings/${created.data.id}`, 'DELETE');
     assert.equal(del.status, 200);
   });
+
+  it('blocks creating findings directly as Verified Fixed without retest evidence', async () => {
+    const res = await jsonReq(`${baseUrl}/api/v1/findings`, 'POST', {
+      assessmentId: 'ASM-JUICE-001',
+      title: 'Bypass Verification Check',
+      category: 'Input Validation',
+      status: 'Verified Fixed',
+      verificationNotes: 'Attempted to skip retest workflow on create.',
+    });
+    assert.equal(res.status, 400);
+    assert.equal(res.data.code, 'EVIDENCE_REQUIRED');
+  });
+
+  it('rejects non-allowlisted extensions claimed as text/plain or application/json and strips bidi overrides', async () => {
+    for (const [filename, mimeType, body] of [
+      ['shell.jsp', 'text/plain', 'plain text'],
+      ['page.aspx', 'text/plain', 'plain text'],
+      ['runner.hta', 'text/plain', 'plain text'],
+      ['data.csv', 'application/json', '{"ok":true}'],
+    ]) {
+      const res = await uploadReq({
+        filename,
+        mimeType,
+        bytes: Buffer.from(body),
+      });
+      assert.equal(res.status, 400, filename);
+      assert.equal(res.data.code, 'MIME_SPOOF_DETECTED', filename);
+    }
+
+    const spoofed = sanitizeOriginalFilename('report\u202Egnp.txt\x07\x7F');
+    assert.ok(!spoofed.includes('\u202E'));
+    assert.ok(!spoofed.includes('\x07'));
+    assert.ok(!spoofed.includes('\x7F'));
+    assert.equal(spoofed, 'reportgnp.txt');
+  });
+
+  it('returns 405 for unsupported HTTP methods on non-API paths and sets strict cross-domain/cache headers', async () => {
+    for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
+      const res = await fetch(`${baseUrl}/unknown-route`, { method });
+      assert.equal(res.status, 405, method);
+      assert.equal(res.headers.get('allow'), 'GET, HEAD');
+      const body = await res.json();
+      assert.equal(body.code, 'METHOD_NOT_ALLOWED');
+    }
+
+    const apiRoot = await fetch(`${baseUrl}/api`);
+    assert.equal(apiRoot.status, 404);
+    assert.equal(apiRoot.headers.get('cache-control'), 'no-store');
+    assert.equal(apiRoot.headers.get('x-permitted-cross-domain-policies'), 'none');
+  });
+
+  it('rejects CVSS vectors with extra colons or prototype keys', () => {
+    assert.throws(() =>
+      calculateCvss31('CVSS:3.1/AV:N:extra/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H')
+    );
+    assert.throws(() =>
+      calculateCvss31('CVSS:3.1/__proto__:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H')
+    );
+  });
+
+  it('escapes SQL LIKE wildcards (% and _) in search filters', async () => {
+    const pct = await jsonReq(`${baseUrl}/api/v1/assessments?search=${encodeURIComponent('%')}`);
+    assert.equal(pct.status, 200);
+    assert.equal(pct.data.total, 0);
+
+    const under = await jsonReq(`${baseUrl}/api/v1/findings?search=${encodeURIComponent('___')}`);
+    assert.equal(under.status, 200);
+    assert.equal(under.data.total, 0);
+  });
+
+  it('preserves foreign-key and deletion invariants when findings have linked retests', async () => {
+    const finding = await jsonReq(`${baseUrl}/api/v1/findings`, 'POST', {
+      assessmentId: 'ASM-JUICE-001',
+      title: 'Protected Retest History Finding',
+      category: 'API Security',
+      status: 'Open',
+    });
+    assert.equal(finding.status, 201);
+
+    const retest = await jsonReq(`${baseUrl}/api/v1/retests`, 'POST', {
+      findingId: finding.data.id,
+      retestResult: 'Inconclusive',
+      testerNotes: 'Initial retest logged.',
+    });
+    assert.equal(retest.status, 201);
+
+    const delBlocked = await jsonReq(`${baseUrl}/api/v1/findings/${finding.data.id}`, 'DELETE');
+    assert.equal(delBlocked.status, 409);
+    assert.equal(delBlocked.data.code, 'FINDING_HAS_RETESTS');
+  });
 });
+

@@ -18,9 +18,10 @@ export function securityHeaders(req, res, next) {
     'camera=(), microphone=(), geolocation=(), payment=(), usb=()'
   );
   res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+  res.setHeader('X-Permitted-Cross-Domain-Policies', 'none');
   res.setHeader('Content-Security-Policy', CSP_DIRECTIVES);
 
-  if (req.path.startsWith('/api/')) {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
     res.setHeader('Cache-Control', 'no-store');
   }
 

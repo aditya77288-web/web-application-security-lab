@@ -72,8 +72,8 @@ export async function getEvidenceFilePath(filename) {
     return null;
   }
   try {
-    const stats = await fs.stat(filePath);
-    if (!stats.isFile()) {
+    const stats = await fs.lstat(filePath);
+    if (stats.isSymbolicLink() || !stats.isFile()) {
       return null;
     }
     return filePath;

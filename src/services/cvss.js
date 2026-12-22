@@ -67,10 +67,14 @@ export function parseCvssVector(vector) {
     };
   }
 
-  const metrics = {};
+  const metrics = Object.create(null);
   for (const part of parts) {
-    const [key, val] = part.split(':');
-    if (!key || !val || metrics[key]) {
+    const segments = part.split(':');
+    if (segments.length !== 2) {
+      return { valid: false, error: `Invalid metric segment: ${part}` };
+    }
+    const [key, val] = segments;
+    if (!key || !val || key in metrics) {
       return { valid: false, error: `Invalid or duplicate metric segment: ${part}` };
     }
     metrics[key] = val;

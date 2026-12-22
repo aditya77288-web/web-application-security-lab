@@ -29,6 +29,10 @@ function nowIso() {
   return new Date().toISOString();
 }
 
+function escapeLikePattern(value) {
+  return `%${String(value).replace(/[\\%_]/g, '\\$&')}%`;
+}
+
 function toAssessmentDto(row) {
   if (!row) return null;
   return {
@@ -587,9 +591,9 @@ export function createStore(dbPath = getDbPath()) {
 
       const trimmedSearch = String(search || '').trim();
       if (trimmedSearch) {
-        const pattern = `%${trimmedSearch}%`;
+        const pattern = escapeLikePattern(trimmedSearch);
         clauses.push(
-          '(a.id LIKE ? OR a.name LIKE ? OR a.target_name LIKE ? OR a.target_url LIKE ? OR a.description LIKE ?)'
+          "(a.id LIKE ? ESCAPE '\\' OR a.name LIKE ? ESCAPE '\\' OR a.target_name LIKE ? ESCAPE '\\' OR a.target_url LIKE ? ESCAPE '\\' OR a.description LIKE ? ESCAPE '\\')"
         );
         params.push(pattern, pattern, pattern, pattern, pattern);
       }
@@ -672,6 +676,7 @@ export function createStore(dbPath = getDbPath()) {
   }
 
   function createAssessment(data) {
+    db.exec('BEGIN TRANSACTION;');
     try {
       const id = generateId('ASM');
       const ts = nowIso();
@@ -701,8 +706,10 @@ export function createStore(dbPath = getDbPath()) {
       );
 
       recordActivity('assessment', id, 'created', `Created assessment "${data.name}" (${data.status}).`, ts);
+      db.exec('COMMIT;');
       return getAssessmentById(id);
     } catch (err) {
+      db.exec('ROLLBACK;');
       throw wrapDbError(err, 'Failed to create assessment');
     }
   }
@@ -883,9 +890,9 @@ export function createStore(dbPath = getDbPath()) {
 
       const trimmed = String(search || '').trim();
       if (trimmed) {
-        const pattern = `%${trimmed}%`;
+        const pattern = escapeLikePattern(trimmed);
         clauses.push(
-          '(f.id LIKE ? OR f.title LIKE ? OR f.description LIKE ? OR f.affected_endpoint LIKE ? OR f.cwe_reference LIKE ? OR f.owasp_classification LIKE ?)'
+          "(f.id LIKE ? ESCAPE '\\' OR f.title LIKE ? ESCAPE '\\' OR f.description LIKE ? ESCAPE '\\' OR f.affected_endpoint LIKE ? ESCAPE '\\' OR f.cwe_reference LIKE ? ESCAPE '\\' OR f.owasp_classification LIKE ? ESCAPE '\\')"
         );
         params.push(pattern, pattern, pattern, pattern, pattern, pattern);
       }
@@ -941,7 +948,15 @@ export function createStore(dbPath = getDbPath()) {
     if (!assessment) {
       throw new AppError(404, 'ASSESSMENT_NOT_FOUND', 'Referenced assessment does not exist');
     }
+    if (data.status === 'Verified Fixed') {
+      throw new AppError(
+        400,
+        'EVIDENCE_REQUIRED',
+        'New findings cannot be created directly as Verified Fixed. Record the finding first, then verify remediation via the Retesting Center with after-test evidence.'
+      );
+    }
 
+    db.exec('BEGIN TRANSACTION;');
     try {
       const id = generateId('FND');
       const ts = nowIso();
@@ -992,8 +1007,10 @@ export function createStore(dbPath = getDbPath()) {
         `Recorded ${data.severity} finding "${data.title}" under ${data.assessmentId}.`,
         ts
       );
+      db.exec('COMMIT;');
       return getFindingById(id);
     } catch (err) {
+      db.exec('ROLLBACK;');
       throw wrapDbError(err, 'Failed to create finding');
     }
   }
@@ -1044,6 +1061,7 @@ export function createStore(dbPath = getDbPath()) {
       }
     }
 
+    db.exec('BEGIN TRANSACTION;');
     try {
       const ts = nowIso();
       db.prepare(`
@@ -1100,8 +1118,10 @@ export function createStore(dbPath = getDbPath()) {
           ? `status changed from ${existing.status} to ${merged.status}`
           : `status: ${merged.status}`;
       recordActivity('finding', id, 'updated', `Updated finding "${merged.title}" (${statusNote}).`, ts);
+      db.exec('COMMIT;');
       return getFindingById(id);
     } catch (err) {
+      db.exec('ROLLBACK;');
       throw wrapDbError(err, 'Failed to update finding');
     }
   }
@@ -1306,9 +1326,9 @@ export function createStore(dbPath = getDbPath()) {
 
       const trimmed = String(search || '').trim();
       if (trimmed) {
-        const pattern = `%${trimmed}%`;
+        const pattern = escapeLikePattern(trimmed);
         clauses.push(
-          '(e.id LIKE ? OR e.title LIKE ? OR e.original_filename LIKE ? OR e.description LIKE ? OR e.caption LIKE ? OR e.sha256_hash LIKE ?)'
+          "(e.id LIKE ? ESCAPE '\\' OR e.title LIKE ? ESCAPE '\\' OR e.original_filename LIKE ? ESCAPE '\\' OR e.description LIKE ? ESCAPE '\\' OR e.caption LIKE ? ESCAPE '\\' OR e.sha256_hash LIKE ? ESCAPE '\\')"
         );
         params.push(pattern, pattern, pattern, pattern, pattern, pattern);
       }
@@ -1520,9 +1540,9 @@ export function createStore(dbPath = getDbPath()) {
 
       const trimmed = String(search || '').trim();
       if (trimmed) {
-        const pattern = `%${trimmed}%`;
+        const pattern = escapeLikePattern(trimmed);
         clauses.push(
-          '(r.id LIKE ? OR r.finding_id LIKE ? OR f.title LIKE ? OR r.tester_notes LIKE ? OR r.verification_details LIKE ? OR r.remediation_performed LIKE ?)'
+          "(r.id LIKE ? ESCAPE '\\' OR r.finding_id LIKE ? ESCAPE '\\' OR f.title LIKE ? ESCAPE '\\' OR r.tester_notes LIKE ? ESCAPE '\\' OR r.verification_details LIKE ? ESCAPE '\\' OR r.remediation_performed LIKE ? ESCAPE '\\')"
         );
         params.push(pattern, pattern, pattern, pattern, pattern, pattern);
       }
@@ -1748,6 +1768,7 @@ export function createStore(dbPath = getDbPath()) {
       merged.verificationDetails
     );
 
+    db.exec('BEGIN TRANSACTION;');
     try {
       const ts = nowIso();
       db.prepare(`
@@ -1784,8 +1805,10 @@ export function createStore(dbPath = getDbPath()) {
         );
       }
       recordActivity('retest', id, 'updated', `Updated retest ${id} (${merged.retestResult}).`, ts);
+      db.exec('COMMIT;');
       return getRetestById(id);
     } catch (err) {
+      db.exec('ROLLBACK;');
       throw wrapDbError(err, 'Failed to update retest record');
     }
   }

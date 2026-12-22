@@ -52,8 +52,15 @@ export function createApp(options = {}) {
 
   app.use('/api', notFoundApiHandler);
 
-  app.use((_req, res, next) => {
-    res.sendFile(path.join(PUBLIC_DIR, 'index.html'), (err) => {
+  app.use((req, res, next) => {
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.setHeader('Allow', 'GET, HEAD');
+      return res.status(405).json({
+        error: 'Method not allowed',
+        code: 'METHOD_NOT_ALLOWED',
+      });
+    }
+    return res.sendFile(path.join(PUBLIC_DIR, 'index.html'), (err) => {
       if (err) next(err);
     });
   });

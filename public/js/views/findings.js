@@ -702,7 +702,9 @@ export function renderFindingsView(container, findings, assessments, reference, 
       );
 
       const statusTd = el('td');
-      const allowedNext = reference?.allowedFindingTransitions?.[f.status] || [];
+      const allowedNext = (reference?.allowedFindingTransitions?.[f.status] || []).filter(
+        (s) => s !== 'Verified Fixed'
+      );
       const selectable = [f.status, ...allowedNext];
       const inlineStatus = el('select', `field-select status-select-compact ${findingStatusClass(f.status)}`);
       inlineStatus.setAttribute('aria-label', `Status for ${f.id}`);

@@ -260,6 +260,7 @@ function openEvidenceEditModal(item, { assessments, findings, retests, reference
   descInput.value = item.description || '';
 
   const errorLine = el('p', 'form-feedback span-full');
+  errorLine.setAttribute('aria-live', 'polite');
 
   form.append(
     makeField('Title *', titleInput, { full: true }),

@@ -10,8 +10,8 @@ export async function getReportDownloadInfo() {
     return null;
   }
   try {
-    const stats = await fs.stat(resolved);
-    if (!stats.isFile()) {
+    const stats = await fs.lstat(resolved);
+    if (stats.isSymbolicLink() || !stats.isFile()) {
       return null;
     }
     return {

@@ -130,7 +130,7 @@ export function sanitizeOriginalFilename(rawName) {
     .replace(/\\/g, '/')
     .split('/')
     .pop()
-    .replace(/[\r\n\0"<>|:*?]/g, '')
+    .replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069"<>|:*?]/g, '')
     .trim();
   if (!base || base === '.' || base === '..') return 'evidence';
   return base.slice(0, 140);
@@ -248,6 +248,13 @@ export function verifyAndClassifyEvidence({ buffer, originalFilename, claimedMim
   }
 
   if (wantsJson) {
+    if (ext && !FORMAT_SPECS['application/json'].allowedExts.includes(ext)) {
+      throw new AppError(
+        400,
+        'MIME_SPOOF_DETECTED',
+        `File content (application/json) does not match extension "${ext}".`
+      );
+    }
     try {
       JSON.parse(text);
     } catch {
@@ -255,6 +262,13 @@ export function verifyAndClassifyEvidence({ buffer, originalFilename, claimedMim
     }
     detectedMime = 'application/json';
   } else if (wantsTxt) {
+    if (ext && !FORMAT_SPECS['text/plain'].allowedExts.includes(ext)) {
+      throw new AppError(
+        400,
+        'MIME_SPOOF_DETECTED',
+        `File content (text/plain) does not match extension "${ext}".`
+      );
+    }
     detectedMime = 'text/plain';
   } else {
     throw new AppError(
