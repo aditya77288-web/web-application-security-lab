@@ -1,275 +1,280 @@
 # SentinelX — Web Application Security Assessment & Hardening Lab
 
-A local cybersecurity assessment, vulnerability tracking, evidence management, and secure-coding demonstration platform built with **Node.js**, **Express 4**, **vanilla ES modules**, and **SQLite (`node:sqlite`)**.
+A local, security-hardened web application security assessment, vulnerability tracking, evidence integrity, retesting, and reporting platform built with **Node.js**, **Express 4**, **vanilla ES modules**, **SQLite (`node:sqlite`)**, and **`pdfkit`**.
 
-> **Important Security Notice:** All original testing documented in this repository was conducted against a local, deliberately vulnerable **OWASP Juice Shop** training container (`http://localhost:3000`). SentinelX is a **local single-user workspace** without built-in user authentication or multi-user access control. Test only systems you own or hold explicit written authorization to assess.
+[![SentinelX CI](https://github.com/aditya77288-web/web-application-security-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/aditya77288-web/web-application-security-lab/actions/workflows/ci.yml)
 
----
+> **Security & Authorization Notice:** SentinelX is a **local, single-user workspace without built-in authentication or RBAC**. It has **not** been independently penetration-tested or externally certified. All original assessment evidence in this repository comes from a local, deliberately vulnerable **OWASP Juice Shop** training container and an isolated Python SQLite script. Assess only systems you own or hold explicit written authorization to test.
 
-## Project Overview & Objectives
-
-SentinelX upgrades the original *Web Application Security Assessment & Hardening Lab* into a structured, persistent security assessment workspace covering Phases 1–3 while preserving all original lab artifacts verbatim:
-
-- Preserve all five original Burp Suite / demonstration screenshots (`evidence/*.png.png`), the original DOCX report (`reports/*.docx`), and the recovered Python demonstration (`scripts/secure_sql_demo.py`).
-- Manage authorized assessments, vulnerability findings, OWASP Top 10 / CWE classifications, and server-calculated FIRST CVSS v3.1 base scores.
-- Store and verify evidence files inside an isolated, SHA-256 verified vault (`data/vault/`) outside publicly served directories.
-- Track vulnerability remediation retests with side-by-side before/after comparisons and controlled status lifecycle transitions (`Open → In Remediation → Retest Pending → Verified Fixed`).
-- Demonstrate why parameterized SQL queries prevent input from altering query structure using both an interactive browser simulation and the preserved Python script.
-
-Original assessment accuracy is strictly preserved:
-- **`F-01`** (*Database Error Detail Disclosure / Potential SQL Injection*): `Medium` (**Provisional**), `Open`, unscored (no CVSS vector fabricated). Recorded evidence shows an HTTP 500 exposing SQLite error text, but does not conclusively prove exploitable SQL injection.
-- **`T-02`** (*Basic Cross-Site Scripting (XSS) Checks*): `Informational`, `Not Demonstrated`, `Open`, unscored. Two basic payloads did not trigger alerts; this does not prove the entire target is free of XSS.
-- **`EV-ORIG-05`** (*Python SQL Injection Prevention Demo Output*): Isolated demonstration linked only to `ASM-JUICE-001` (`findingId: null`), not a patch or retest of OWASP Juice Shop.
+### Portfolio & Technical Documentation
+- **[Architecture & Data Flow](docs/ARCHITECTURE.md)** ([SVG Diagram](docs/architecture-diagram.svg))
+- **[Security Policy & Controls](SECURITY.md)**
+- **[Academic Project Overview (UK MSc Portfolio)](docs/PROJECT_OVERVIEW.md)**
+- **[Technical Portfolio Summary & CV/LinkedIn Copy](docs/PORTFOLIO_SUMMARY.md)**
+- **[Deployment Readiness Review](docs/DEPLOYMENT_READINESS.md)**
+- **[Portfolio Screenshot Plan](docs/portfolio-assets/README.md)**
 
 ---
 
-## Implemented vs. Planned Functionality
+## 1. Project Overview
 
-### Implemented (Phases 1–5)
-- **Executive Security Dashboard** — Live SQLite metrics, SVG severity distribution ring, remediation status bars, recent findings, assessment breakdown, and audit activity log.
-- **Assessment Management** — Full CRUD, search, status filtering, sorting, history timeline, explicit authorization confirmation enforcement, safe `http://` / `https://` URL validation, date-range checks, and confirmed cascade deletion protecting original seed records.
-- **Vulnerability Intelligence** — Full CRUD, OWASP Top 10 (2021) & CWE references, search/filter/sort, server-authoritative FIRST CVSS v3.1 score calculation, linked Vault evidence, linked retests, and immutable lifecycle status history.
-- **Security Tools** — Interactive FIRST CVSS v3.1 Base Score Calculator (vector parser, presets, exact Roundup math) and interactive SQL Injection Prevention Lab (plus read-only viewer for `scripts/secure_sql_demo.py`).
-- **Evidence Vault** — Upload (PNG, JPEG, WebP, TXT, JSON up to 5 MB), magic-byte & MIME anti-spoofing verification, duplicate SHA-256 detection, UUID filenames stored outside `public/`, live on-disk SHA-256 verification, symlink rejection, sandboxed inline viewing, safe downloads, metadata editing, and relational linking.
-- **Vulnerability Retesting Center** — Retest creation and comparison UI, live dashboard metrics, before/after evidence linking, request/response comparison panes, evidence-required enforcement on `Successfully Remediated`, controlled lifecycle transitions, and locking of retests that closed a finding as `Verified Fixed`.
-- **Professional Security Assessment Reporting (Phase 5)** — Dedicated **Reports** dashboard with live unsaved HTML preview, downloadable **PDF** (A4 via `pdfkit`, cover page, headers, footers, `Page X of Y`, severity vector bar chart, tables, embedded PNG/JPEG evidence) and print-friendly **HTML** exports, per-assessment version history, SHA-256 integrity checks, safe deletion, `"Not recorded"` missing-data accuracy, provisional/unverified labels, and preserved original `.docx` report download.
-- **Archive & Methodology** — Original five preserved screenshots with lightbox preview and SHA-256 copy, methodology objectives, test matrix, scope limitations, preferred reporting language, and `.docx` report download.
-- **Fluid Glass UI** — Responsive desktop/tablet/mobile layout, default dark theme with persisted light/dark toggle, safe DOM construction (`textContent` / `createElement` — zero `innerHTML`), and strict Content Security Policy.
+SentinelX evolves an initial OWASP Juice Shop laboratory assessment into a full-lifecycle, persistent security assessment platform while preserving every original lab artifact verbatim:
 
-### Planned / Not Implemented (Out of Scope)
-- Multi-user authentication, sessions, and role-based access control (RBAC).
-- Automated external scanner orchestration (OWASP ZAP, active API fuzzers, automated security-header crawler).
-- Dynamic DOCX report generation (the preserved original `.docx` report remains downloadable verbatim).
-- Automated headless browser testing (postponed).
+- Five original Burp Suite / SQL demonstration screenshots (`evidence/*.png.png`)
+- The original Word assessment report (`reports/OWASP_Juice_Shop_Web_Application_Security_Assessment_Report_UPDATED.docx`)
+- The recovered Python parameterized SQL demonstration script (`scripts/secure_sql_demo.py`)
 
----
+## 2. Problem Statement
 
-## Architecture & Technology Stack
+Manual introductory security assessments frequently suffer from fragmented evidence, unverified integrity, weak remediation governance, and inconsistent reporting:
 
-| Layer | Technology |
-| --- | --- |
-| Runtime | Node.js `>=22.13.0` (ES Modules, built-in `node:sqlite`) |
-| Backend | Express `^4.21.2` with modular routers, middleware, and services |
-| Persistence | Local SQLite database (`data/sentinelx.db`, WAL mode, foreign keys enabled) |
-| Evidence Storage | Local filesystem vault (`data/vault/`, UUID filenames, `0o600` permissions) outside `public/` |
-| Report Generation | Pure Node.js `pdfkit` (A4 PDF export) and strict XSS-escaped print-friendly HTML stored in `data/generated-reports/` |
-| Frontend | Vanilla HTML, CSS (`tokens.css`, `layout.css`, `components.css`), and ES Modules |
-| Testing & Lint | Built-in Node.js test runner (`node --test`) and syntax check (`node --check`) |
+- Screenshots are stored loosely without cryptographic checksums or linkage to findings.
+- Provisional anomalies are easily overstated as confirmed exploitable vulnerabilities.
+- Findings are marked "fixed" without distinct after-test evidence or immutable audit history.
+- Assessment tooling itself can introduce vulnerabilities (XSS, SQL injection, path traversal, MIME spoofing) if not engineered defensively.
 
-No React, TypeScript, Firebase, or unnecessary third-party frameworks are used.
+## 3. Project Objectives
 
----
+1. Preserve original OWASP Juice Shop lab artifacts and findings accurately without fabrication.
+2. Provide structured CRUD workflows for authorized assessments, OWASP Top 10 (2021) / CWE findings, and server-authoritative FIRST CVSS v3.1 scoring.
+3. Build a tamper-evident Evidence Vault isolated outside public static directories with magic-byte validation and SHA-256 verification.
+4. Enforce controlled remediation retesting before any finding can transition to `Verified Fixed`.
+5. Generate accurate, print-ready A4 PDF and HTML reports directly from SQLite snapshots.
+6. Demonstrate defensive coding practices with minimal runtime dependencies (`express`, `pdfkit`).
 
-## Project Structure
+## 4. Key Features
+
+- **Executive Security Dashboard** — Live SQLite KPIs, SVG severity distribution ring, remediation status bars, recent findings, assessment overview, and activity log.
+- **Assessment Management** — Full CRUD, search/filter/sort, scope/limitation tracking, `authorizationConfirmed` gate, safe `http://`/`https://` URL validation, date-range checks, history timeline, and cascade deletion protecting original seed records.
+- **Vulnerability Intelligence** — Full CRUD, OWASP Top 10 (2021) & CWE catalogs, server-authoritative FIRST CVSS v3.1 base scoring, linked Vault evidence, linked retests, and immutable `status_history`.
+- **Security Tools** — Interactive FIRST CVSS v3.1 Base Score Calculator (vector parser, presets, Roundup math) and interactive SQL Injection Prevention Lab with read-only viewer for `scripts/secure_sql_demo.py`.
+- **Evidence Vault** — Upload (`PNG`, `JPEG`, `WebP`, `TXT`, `JSON`, max `5 MB`), magic-byte/MIME anti-spoofing, duplicate SHA-256 blocking, UUIDv4 `0o600` storage outside `public/`, symlink refusal, live SHA-256 verification, sandboxed inline preview, metadata editing, and safe downloads.
+- **Vulnerability Retesting Center** — Before/after evidence linking, request/response comparison panes, mandatory evidence on `Successfully Remediated`, controlled lifecycle transitions, and locking of retests that closed findings as `Verified Fixed`.
+- **Professional Reporting** — Dedicated **Reports** view generating versioned A4 **PDF** and print-friendly **HTML** reports, live unsaved sandboxed HTML preview, SHA-256 integrity verification, safe deletion, `"Not recorded"` missing-data accuracy, and preserved original `.docx` download.
+- **Fluid Glass UI** — Responsive desktop/tablet/mobile interface, persisted dark/light themes, keyboard focus styles, native `<dialog>` modals, and zero `innerHTML` DOM construction.
+
+## 5. Technical Architecture
+
+SentinelX uses a four-layer local architecture — see **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** and the full vector diagram below:
+
+![SentinelX System Architecture](docs/architecture-diagram.svg)
 
 ```text
 web-application-security-lab/
-├── .github/workflows/ci.yml       # GitHub Actions CI (lint, build, test on Node 22.x)
-├── .env.example                   # Environment variable placeholders
-├── .gitignore                     # Excludes node_modules, data/, .env, logs
-├── package.json                   # Scripts, engines (>=22.13.0), Express dependency
-├── package-lock.json              # Reproducible npm lockfile
+├── .github/workflows/ci.yml       # CI: npm ci, lint, build, test on Node 22.x
+├── .env.example                   # Optional local configuration variables
+├── .gitignore                     # Excludes node_modules, /data/, *.db*, .env
+├── SECURITY.md                    # Security controls & honest limitations
+├── docs/                          # Architecture SVG, data flows, academic & portfolio docs
+│   └── portfolio-assets/          # Manual screenshot capture plan (no fabricated shots)
+├── package.json                   # Scripts, engines (>=22.13.0), express & pdfkit
+├── package-lock.json              # Synchronized npm lockfile
 ├── bun.lock                       # Existing Bun lockfile (preserved)
 ├── server.js                      # HTTP server entrypoint & graceful shutdown
 ├── src/
-│   ├── app.js                     # Express app wiring & middleware order
-│   ├── config/paths.js            # Canonical paths, limits, env overrides
-│   ├── data/
-│   │   ├── classifications.js     # Enums, OWASP/CWE catalogs, allowed transitions
-│   │   └── seed.js                # Preserved original lab overview & evidence catalog
-│   ├── middleware/
-│   │   ├── errorHandler.js        # Safe JSON error responses (no stack leaks)
-│   │   ├── multipart.js           # Zero-dependency streaming multipart parser
-│   │   ├── securityHeaders.js     # CSP, nosniff, CORP, Referrer/Permissions Policy
-│   │   └── validate.js            # Request validators & CVSS server enforcement
-│   ├── routes/                    # v1 REST APIs (incl. /api/v1/reports) & legacy
-│   └── services/
-│       ├── cvss.js                # Official FIRST CVSS v3.1 base calculator
-│       ├── evidenceService.js     # Preserved original PNG allowlist & digest cache
-│       ├── fileVault.js           # Magic-byte verification, UUID writes, path guards
-│       ├── reportDataBuilder.js   # Aggregates accurate SQLite report snapshots
-│       ├── reportHtmlGenerator.js # XSS-escaped, print-friendly HTML renderer
-│       ├── reportPdfGenerator.js  # PDFKit A4 generator with headers/footers/pages
-│       ├── reportService.js       # Safe original DOCX download path resolver
-│       ├── reportStorage.js       # UUID report storage, SHA-256 & symlink guards
-│       ├── sqlDemoService.js      # Isolated SQL demo simulator & source reader
-│       └── store.js               # SQLite schema, seeding, CRUD, audit history
-├── public/
-│   ├── index.html                 # App shell & native <dialog> modals
-│   ├── styles/                    # tokens.css, layout.css, components.css
-│   └── js/                        # api.js, app.js, dom.js, modal.js, theme.js, views/
-├── evidence/                      # Preserved original lab screenshots (*.png.png)
+│   ├── app.js                     # Express wiring, middleware order, 405/404 fallbacks
+│   ├── config/paths.js            # Canonical paths, size caps, env overrides
+│   ├── data/                      # classifications.js & preserved seed.js
+│   ├── middleware/                # securityHeaders, errorHandler, multipart, validate
+│   ├── routes/                    # v1 REST routers & preserved legacy endpoints
+│   └── services/                  # store, cvss, fileVault, report*, sqlDemoService
+├── public/                        # Static vanilla UI (index.html, styles/, js/)
+├── evidence/                      # Preserved original PNG screenshots (*.png.png)
 ├── reports/                       # Preserved original DOCX assessment report
-├── scripts/
-│   └── secure_sql_demo.py         # Recovered Python/SQLite parameterized demo
-├── tests/
-│   ├── api.test.js                # Phase 1 security, API, SQL demo & theme tests
-│   ├── phase2.test.js             # Phase 2 SQLite CRUD, CVSS 3.1 & restart tests
-│   ├── phase3.test.js             # Phase 3 Vault, retesting & lifecycle tests
-│   ├── phase5.test.js             # Phase 5 PDF/HTML reporting, escaping & history tests
-│   └── security.test.js           # Security regression suite (multipart, symlinks, locks)
+├── scripts/secure_sql_demo.py     # Recovered Python parameterized SQLite demo
+├── tests/                         # api, phase2, phase3, phase5, security test suites
 └── data/                          # Runtime-only (gitignored): sentinelx.db, vault/, generated-reports/
 ```
 
----
+## 6. Technology Stack
 
-## Runtime Requirements
+| Layer | Technology |
+| --- | --- |
+| Runtime | Node.js `>=22.13.0` (ES Modules, built-in `node:sqlite`, `node:crypto`, `node:zlib`) |
+| Backend | Express `^4.21.2` |
+| Database | SQLite (`node:sqlite` / `DatabaseSync`, WAL mode, foreign keys enabled) |
+| Report Export | `pdfkit ^0.21.0` (A4 PDF) & standalone XSS-escaped HTML5 |
+| Frontend | Vanilla HTML, CSS custom properties, ES Modules (zero frontend build step) |
+| Auxiliary Demo | Python 3 `sqlite3` (`scripts/secure_sql_demo.py`) |
+| Testing & CI | `node --test`, `node --check`, GitHub Actions (`ubuntu-latest`, Node `22.x`) |
 
-- **Node.js `>=22.13.0`** (required for unflagged built-in `node:sqlite` / `DatabaseSync`). Verified on `v22.24.0`.
-- **npm `>=10`** (for reproducible installs using `package-lock.json`).
-- **Python 3** (optional, only if running `scripts/secure_sql_demo.py` directly).
+No React, TypeScript, Firebase, or external database servers are used.
 
----
+## 7. Application Workflow
 
-## Installation & Startup
+1. **Create Assessment** — Confirm written authorization, define scope/limitations, and record valid `http://` or `https://` target URL.
+2. **Record Findings** — Classify with OWASP Top 10 (2021) / CWE references and optional CVSS v3.1 vector (computed authoritatively by the server).
+3. **Preserve Evidence** — Upload verified screenshots/logs into the **Evidence Vault** (SHA-256 hashed, isolated outside `public/`) and link them to assessments, findings, or retests.
+4. **Remediate & Retest** — Transition findings `Open → In Remediation → Retest Pending`, submit before/after evidence and verification notes, and move to `Verified Fixed` only through a qualifying `Successfully Remediated` retest.
+5. **Generate Reports** — Preview live unsaved HTML or save versioned **PDF** / **Print-Friendly HTML** reports; verify SHA-256 checksums and download cleanly.
 
-```bash
-# Install dependencies reproducibly from package-lock.json
-npm ci
+## 8. Database Design
 
-# Start the server (development / local workspace)
-npm run dev
+On startup, `src/services/store.js` creates `data/sentinelx.db` (WAL mode, `PRAGMA foreign_keys = ON`) with seven relational tables and indexes:
 
-# Start in production mode
-NODE_ENV=production npm start
-```
+| Table | Purpose |
+| --- | --- |
+| `assessments` | Assessment metadata, authorization confirmation, scope, limitations, seed flag |
+| `findings` | Vulnerabilities/observations, OWASP/CWE, CVSS v3.1, confirmation state, lifecycle status |
+| `evidence` | Original & uploaded evidence metadata, UUID filename, MIME, size, SHA-256, relational links |
+| `retests` | Before/after evidence IDs, request/response comparisons, outcome, verification notes |
+| `status_history` | Immutable chronological audit log of every finding status transition |
+| `activity_log` | Workspace-wide audit entries across assessments, findings, evidence, and retests |
+| `generated_reports` | Versioned report snapshots (`assessment_id ON DELETE SET NULL`, `assessment_ref NOT NULL`, SHA-256, counts, options) |
 
-The server binds to `0.0.0.0` on `PORT` (default `3000`). Open `http://localhost:3000`.
+Idempotent startup seeding preserves `ASM-JUICE-001`, `F-01`, `T-02`, and `EV-ORIG-01..05` (with live on-disk SHA-256 digests). All queries use parameterized prepared statements inside explicit transactions where multi-step integrity matters.
 
-### Environment Variables (`.env.example`)
+## 9. API Architecture
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PORT` | `3000` | HTTP port the Express server listens on |
-| `SENTINELX_DB_PATH` | `data/sentinelx.db` | Optional override for SQLite database path (supports `:memory:` in tests) |
-| `SENTINELX_VAULT_DIR` | `data/vault` | Optional override for isolated Evidence Vault directory |
-| `SENTINELX_GENERATED_REPORTS_DIR` | `data/generated-reports` | Optional override for generated PDF/HTML report storage directory |
-
-No API keys or secrets are required by the current application.
-
----
-
-## Database Initialization & Persistence
-
-- On startup, `createStore()` automatically creates the parent directory for `data/sentinelx.db`, enables `PRAGMA foreign_keys = ON` and `PRAGMA journal_mode = WAL`, creates all tables (`assessments`, `findings`, `evidence`, `retests`, `status_history`, `activity_log`, `generated_reports`) and indexes, and idempotently seeds:
-  - `ASM-JUICE-001` (protected original lab assessment)
-  - `F-01` and `T-02` (protected original findings)
-  - `EV-ORIG-01` through `EV-ORIG-05` (real on-disk SHA-256 checksums for preserved screenshots)
-  - Initial `status_history` rows for `F-01` and `T-02`
-- All SQL operations use parameterized prepared statements.
-- Data and uploaded vault files persist across server restarts.
-
----
-
-## API Endpoints
-
-### Core v1 APIs
+### Core v1 Endpoints
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/v1/dashboard` | Live dashboard totals, distributions, recent findings & activity |
-| `GET` | `/api/v1/reference` | Status enums, allowed transitions, OWASP/CWE catalogs, max upload size |
-| `GET` / `POST` | `/api/v1/assessments` | List (search/filter/sort) or create assessment (`authorizationConfirmed: true` required) |
-| `GET` / `PUT` / `DELETE` | `/api/v1/assessments/:id` | Detail, update, or delete (`?cascade=true` for linked user findings/retests) |
-| `GET` | `/api/v1/assessments/:id/history` | Audit activity entries for an assessment and its findings |
-| `GET` / `POST` | `/api/v1/findings` | List (search/filter/sort) or create finding (server-computed CVSS 3.1) |
+| `GET` | `/api/v1/dashboard` | Live totals (including `reportCount`), distributions, recent findings & activity |
+| `GET` | `/api/v1/reference` | Enums, allowed transitions, OWASP/CWE catalogs, report presets, max upload size |
+| `GET` / `POST` | `/api/v1/assessments` | List (search/filter/sort) or create assessment (`authorizationConfirmed: true`) |
+| `GET` / `PUT` / `DELETE` | `/api/v1/assessments/:id` | Detail, update, or delete (`?cascade=true` for non-protected user records) |
+| `GET` | `/api/v1/assessments/:id/history` | Assessment and linked finding activity history |
+| `GET` / `POST` | `/api/v1/findings` | List or create finding (server-authoritative CVSS v3.1) |
 | `GET` / `PUT` / `DELETE` | `/api/v1/findings/:id` | Detail, update (blocks direct `Verified Fixed`), or delete |
-| `GET` | `/api/v1/findings/:id/history` | Immutable status history, linked evidence, and linked retests |
+| `GET` | `/api/v1/findings/:id/history` | Immutable status history, linked evidence & retests |
 | `POST` | `/api/v1/findings/:id/transition` | Controlled lifecycle transition with verification notes |
 | `POST` | `/api/v1/cvss/calculate` | Official FIRST CVSS v3.1 base score calculation |
 | `GET` | `/api/v1/evidence` | List Vault evidence (search/filter/sort) |
 | `POST` | `/api/v1/evidence/upload` | Secure `multipart/form-data` upload (max 5 MB, magic bytes, SHA-256) |
-| `GET` / `PUT` / `DELETE` | `/api/v1/evidence/:id` | Inspect metadata, edit metadata, or delete non-protected unused upload |
-| `GET` | `/api/v1/evidence/:id/file` | Sandboxed inline preview (`CSP: default-src 'none'; sandbox`, `nosniff`) |
-| `GET` | `/api/v1/evidence/:id/download` | Safe download with sanitized `Content-Disposition: attachment` |
-| `GET` | `/api/v1/evidence/:id/verify` | Live on-disk SHA-256 & byte-size integrity verification |
+| `GET` / `PUT` / `DELETE` | `/api/v1/evidence/:id` | Inspect, edit metadata, or delete non-protected unused upload |
+| `GET` | `/api/v1/evidence/:id/file` | Sandboxed inline preview (`default-src 'none'; sandbox`, `nosniff`) |
+| `GET` | `/api/v1/evidence/:id/download` | Attachment download with sanitized filename |
+| `GET` | `/api/v1/evidence/:id/verify` | Live on-disk SHA-256 & byte-size check |
 | `GET` | `/api/v1/retests/dashboard` | Live retest outcome totals & recent verification activity |
-| `GET` / `POST` | `/api/v1/retests` | List or create retest record (optional valid lifecycle transition) |
+| `GET` / `POST` | `/api/v1/retests` | List or create retest record (optional valid transition) |
 | `GET` / `PUT` | `/api/v1/retests/:id` | Retest comparison detail or update (locks `Verified Fixed` retests) |
-| `POST` | `/api/v1/retests/:id/transition` | Apply controlled finding status transition backed by this retest |
-| `GET` | `/api/v1/reports` | List generated PDF/HTML reports (search, assessment/format filter, sort, stats) |
-| `POST` | `/api/v1/reports/preview` | Render unsaved print-friendly HTML preview directly from SQLite |
+| `POST` | `/api/v1/retests/:id/transition` | Apply controlled transition backed by this retest |
+| `GET` | `/api/v1/reports` | List generated PDF/HTML reports with search, filters, sort & stats |
+| `POST` | `/api/v1/reports/preview` | Render unsaved HTML preview directly from SQLite |
 | `POST` | `/api/v1/reports/generate` | Generate, save (`0o600` UUID file), and version a PDF or HTML report |
-| `GET` / `DELETE` | `/api/v1/reports/:id` | Inspect report metadata or safely delete generated report & file |
+| `GET` / `DELETE` | `/api/v1/reports/:id` | Inspect report metadata or delete only the generated report & file |
 | `GET` | `/api/v1/reports/:id/preview` | Sandboxed inline HTML/PDF preview (`?mode=html` for PDF HTML snapshot) |
-| `GET` | `/api/v1/reports/:id/download` | Download generated PDF/HTML with sanitized `Content-Disposition: attachment` |
-| `GET` | `/api/v1/reports/:id/verify` | Verify stored report SHA-256 checksum and size on disk |
+| `GET` | `/api/v1/reports/:id/download` | Safe attachment download with sanitized filename |
+| `GET` | `/api/v1/reports/:id/verify` | On-disk SHA-256 & byte-size integrity check |
 
 ### Preserved Legacy Endpoints
-- `GET /api/health` — Service health response
-- `GET /api/overview` — Original assessment overview JSON
+- `GET /api/health` — Basic liveness response (`status`, `service`, `timestamp`)
+- `GET /api/overview` — Original OWASP Juice Shop assessment overview JSON
 - `GET /api/evidence` — Original five preserved screenshots with SHA-256 checksums
-- `GET /evidence/:filename` — Allowlisted raw screenshot serving (with sandbox CSP)
-- `GET /api/report` — Downloads preserved `.docx` report
-- `GET /api/sql-demo`, `POST /api/sql-demo`, `GET /api/sql-demo/source` — SQL demo simulation & recovered Python script
+- `GET /evidence/:filename` — Allowlisted raw screenshot serving with sandbox CSP
+- `GET /api/report` — Downloads preserved original `.docx` report
+- `GET /api/sql-demo`, `POST /api/sql-demo`, `GET /api/sql-demo/source` — Isolated SQL lab & Python source reader
 
----
+## 10. Security Controls
 
-## Evidence Upload Security Controls
+Full technical details and limitations are documented in **[SECURITY.md](SECURITY.md)**:
 
-- **Max size:** 5 MB strict cap (`413 FILE_TOO_LARGE`).
-- **Allowed formats only:** PNG, JPEG, WebP, UTF-8 TXT, and strictly parsed JSON.
-- **Blocked content:** HTML, SVG, XML, script/iframe/object/embed tags, executables (`MZ`, ELF, Mach-O), shebang scripts, PDFs, ZIP/OOXML archives, empty files, and malformed JSON.
-- **Anti-spoofing:** File magic bytes, filename extension, and claimed MIME type must agree (`400 MIME_SPOOF_DETECTED`).
-- **Multipart hardening:** Zero-dependency streaming parser checks boundary characters, rejects missing/unterminated boundaries, handles aborted/incomplete streams, caps part count (`25`), blocks prototype-pollution field names, and enforces single-file uploads.
-- **Storage isolation:** UUID filenames with mode `0o600` stored strictly outside `public/`; symlink and path-traversal attempts are refused.
-- **Integrity & audit protection:** SHA-256 duplicate prevention (`409 DUPLICATE_EVIDENCE`), live `/verify` recomputation, immutable original evidence (`409 PROTECTED_RECORD`), and deletion protection while referenced by any retest (`409 EVIDENCE_IN_USE`).
+- **Input validation**: Strict type, length, enum, URL-scheme, ISO calendar-date, and server-side CVSS v3.1 enforcement (`src/middleware/validate.js`).
+- **SQL injection prevention**: 100% parameterized `node:sqlite` prepared statements, escaped `LIKE` wildcards, and allowlisted sort keys.
+- **XSS prevention**: Zero `innerHTML` in `public/js/`, strict CSP, HTML + CSS-string escaping in reports, zero `<script>` tags in generated HTML, and `<iframe sandbox="" srcdoc="...">` previews.
+- **Secure file & report handling**: Custom bounded streaming multipart parser, magic-byte/MIME/extension agreement, dangerous-content rejection, UUIDv4 filenames (`0o600`, `flag: 'wx'`) outside `public/`, `path.resolve` boundary checks, `fs.lstat()` symlink refusal, sanitized download filenames, and SHA-256 verification.
+- **HTTP hardening & errors**: `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
 
----
+## 11. Vulnerability Assessment Methodology
 
-## Retesting Workflow
+Original historical evidence (`ASM-JUICE-001`) preserves strict factual accuracy:
 
-1. Create or select a finding and move it through controlled transitions:
-   `Open → In Remediation → Retest Pending → Verified Fixed` (plus `Accepted Risk` / `False Positive`).
+- **`F-01`** (*Database Error Detail Disclosure / Potential SQL Injection*): `Medium`, **Provisional**, `Open`, unscored (no CVSS vector fabricated). Screenshot evidence shows an HTTP 500 exposing SQLite error text, which does not conclusively demonstrate exploitable SQL injection.
+- **`T-02`** (*Basic Cross-Site Scripting (XSS) Checks*): `Informational`, **Not Demonstrated**, `Open`, unscored. Two basic payloads did not trigger alerts; this does not prove the entire target is free of XSS.
+- **`EV-ORIG-05`** (*Python SQL Injection Prevention Demo Output*): Isolated demonstration linked only to `ASM-JUICE-001` (`findingId: null`), not a patch or retest of OWASP Juice Shop.
+
+## 12. Evidence Vault Workflow
+
+1. Open **Vault** → **Upload Evidence** and choose a `PNG`, `JPEG`, `WebP`, `TXT`, or `JSON` file (`<= 5 MB`).
+2. Add title, caption, description, category, and optional assessment/finding/retest links.
+3. Server verifies multipart framing, magic bytes, MIME/extension match, dangerous-content rules, and SHA-256 uniqueness, then stores the file as `data/vault/<uuid>.<ext>` (`0o600`).
+4. Use **Verify Integrity** anytime to recompute the on-disk SHA-256 digest and confirm byte size matches SQLite. Protected seed items (`EV-ORIG-01..05`) and evidence linked to retests cannot be deleted.
+
+## 13. Retesting Workflow
+
+1. Move a finding through controlled transitions: `Open → In Remediation → Retest Pending → Verified Fixed` (plus `Accepted Risk` / `False Positive`).
 2. Upload distinct before-test and after-test evidence to the **Evidence Vault**.
-3. Create a retest record in the **Retesting Center** documenting remediation performed, original/retest requests and responses, verification details (`>=10` characters), and outcome:
-   - `Vulnerability Still Present`
-   - `Partially Remediated`
-   - `Inconclusive`
-   - `Successfully Remediated` (requires distinct after-test evidence + documented verification details)
-4. Only a `Successfully Remediated` retest with after-test evidence and verification notes can transition a finding from `Retest Pending` to `Verified Fixed`.
-5. Retests that have transitioned a finding to `Verified Fixed` are locked against downgrading or stripping after-test evidence (`409 LOCKED_VERIFIED_RETEST`). If a regression occurs, create a new retest and reopen the finding so audit history remains intact.
+3. Create a retest record documenting remediation performed, original/retest requests and responses, verification notes (`>= 10` characters), and outcome (`Vulnerability Still Present`, `Partially Remediated`, `Inconclusive`, or `Successfully Remediated`).
+4. Only a `Successfully Remediated` retest with after-test evidence can transition a finding from `Retest Pending` to `Verified Fixed`. Closing retests are locked (`409 LOCKED_VERIFIED_RETEST`) so regressions require a new retest record.
 
----
+## 14. Professional Reporting
 
-## Professional Security Assessment Reporting (Phase 5)
+Open **Reports** → **+ Generate Report** to produce versioned (`v1.0`, `v2.0`, …) deliverables from live SQLite data:
 
-Open the **Reports** tab to generate, preview, verify, download, and manage versioned assessment reports sourced strictly from SQLite:
+- **12 sections**: Cover Page & Metadata, Document Control/TOC, Executive Summary, Scope & Limitations, Testing Methodology (original lab methodology scoped strictly to `ASM-JUICE-001`), Findings Summary & Severity Counts, Detailed Vulnerability Findings, Evidence Appendix (SHA-256 + embedded PNG/JPEG or capped text excerpts), Retesting Results, Remediation Recommendations, Conclusion, and Authorized-Testing Disclaimer.
+- **Export formats**: Downloadable A4 **PDF** (`pdfkit`, headers, footers, `Page X of Y`, severity bar chart, auto-paginating tables, PNG zlib pre-validation) and standalone print-friendly **HTML** (`@page` A4 rules, page breaks, zero scripts/CDNs).
+- **Accuracy guarantees**: Missing values render as `Not recorded`; provisional/unverified findings carry explicit notices; `Verified Fixed` claims are cross-checked against qualifying retests; original `.docx` remains downloadable verbatim.
 
-1. Click **+ Generate Report**, select an assessment, export format (**PDF** or **Print-Friendly HTML**), classification label, optional author name, optional executive summary note, and section toggles (evidence images/excerpts, retesting results, testing methodology).
-2. Click **Live Preview** to inspect an unsaved, script-disabled HTML snapshot directly in a sandboxed modal iframe (`sandbox=""`), or **Generate & Save** to persist a versioned file (`v1.0`, `v2.0`, ...) in `data/generated-reports/`.
-3. Included sections: Cover Page & Metadata, Document Control/TOC, Executive Summary, Scope & Limitations, Testing Methodology, Findings Summary & Severity Counts, Detailed Vulnerability Findings (with CVSS 3.1, OWASP/CWE, status history, and provisional/unverified callouts), Evidence Appendix (with SHA-256 checksums and embedded PNG/JPEG or capped text excerpts), Retesting Results, Remediation Recommendations, and Final Conclusion & Disclaimer.
-4. **Data accuracy:** Missing fields display as `Not recorded`; no vulnerabilities, CVSS scores, or remediation outcomes are fabricated; `Verified Fixed` findings are cross-checked against actual qualifying `Successfully Remediated` retests with after-test evidence.
-5. **Security controls:** Strict HTML and CSS-string escaping, zero `<script>` tags, strict CSP (`default-src 'none'; style-src 'unsafe-inline'; img-src data:; script-src 'none'; sandbox`), UUID filenames outside `public/` with mode `0o600`, `path.resolve` boundary checks, symlink rejection via `fs.lstat()`, sanitized download filenames, and SHA-256 integrity verification.
+## 15. Installation Instructions
 
----
-
-## Testing, Linting & Build
+Requires **Node.js `>=22.13.0`** (for unflagged built-in `node:sqlite`) and **npm `>=10`**. Python 3 is optional (only for running `scripts/secure_sql_demo.py` standalone).
 
 ```bash
-npm run lint     # Node.js syntax check (--check) across server.js, src/, public/js/, tests/
-npm run build    # Verifies required application, script, and original report assets exist
-npm test         # Runs full Node.js test suite (tests/*.test.js)
+git clone https://github.com/aditya77288-web/web-application-security-lab.git
+cd web-application-security-lab
+npm ci
 ```
 
-To run the standalone original Python demonstration:
+## 16. Environment Configuration
+
+Copy `.env.example` to `.env` if you want to override defaults (no API keys or secrets are needed):
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `PORT` | `3000` | HTTP port the Express server listens on |
+| `SENTINELX_DB_PATH` | `data/sentinelx.db` | Optional SQLite database path (supports `:memory:` in tests) |
+| `SENTINELX_VAULT_DIR` | `data/vault` | Optional isolated Evidence Vault directory |
+| `SENTINELX_GENERATED_REPORTS_DIR` | `data/generated-reports` | Optional generated PDF/HTML report directory |
+
+## 17. Local Execution Instructions
 
 ```bash
+# Development / local workspace
+npm run dev
+
+# Production-mode local start
+NODE_ENV=production npm start
+
+# Standalone original Python SQL demonstration
 cd scripts && python3 secure_sql_demo.py
 ```
 
----
+Open `http://localhost:3000`. See **[docs/DEPLOYMENT_READINESS.md](docs/DEPLOYMENT_READINESS.md)** before considering any non-local hosting.
 
-## Known Limitations
+## 18. Automated Testing Instructions
 
-- **Single-user local workspace:** No authentication, user accounts, or multi-user authorization exist in this version. Do not expose SentinelX directly to untrusted networks or the public internet without adding proper authentication and reverse-proxy TLS termination.
-- **Node.js `node:sqlite` status:** Emits a standard `ExperimentalWarning` on startup in Node.js 22.x.
-- **Preserved root duplicates:** Root-level copies of the original 5 PNGs and `.docx` report remain untouched to avoid losing historical GitHub repository structure.
-- **Manual assessment scope:** Original OWASP Juice Shop testing was limited to one search endpoint and two basic XSS checks.
-- **PDF image embedding:** Inline PDF rendering supports verified PNG and JPEG images (capped at 2 MB per image); WebP assets are recorded by metadata and SHA-256 hash.
-- **Browser rendering verification:** Headless browser testing (Playwright) is postponed and was not installed in this environment.
+```bash
+npm run lint     # Syntax check (node --check) across server.js, src/, public/js/, tests/
+npm run build    # Verifies presence of 18 required app, script, and original report files
+npm test         # Runs Node.js test suite (tests/*.test.js)
+npm audit        # Checks npm dependencies for known advisories
+```
 
----
+Latest verified suite run: **`56` tests across `16` suites — `56` passed, `0` failed**, **`55` JS files syntax-checked**, **`18` required build files verified**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
 
-## Authorization & Responsible Testing Disclaimer
+## 19. Screenshots
 
-Use SentinelX strictly for documenting assessments of systems you own or have explicit, written authorization to test. All original evidence and SQL demonstrations included in this repository come from an isolated local training lab (`OWASP Juice Shop` and an in-memory SQLite script).
+No automated UI screenshots have been captured yet because headless browser automation (Playwright) is intentionally postponed in this environment. No mock or fabricated screenshots are included.
+
+See **[docs/portfolio-assets/README.md](docs/portfolio-assets/README.md)** for the 10-shot manual capture checklist covering the dashboard, assessments, findings, CVSS calculator, Evidence Vault, retesting center, reports dashboard, PDF preview, light theme, and dark mobile theme.
+
+*(The five original historical lab screenshots remain preserved inside `evidence/`.)*
+
+## 20. Limitations & Future Improvements
+
+### Current Limitations
+- **Single-user local workspace**: No authentication, RBAC, TLS termination, or rate limiting. Do not expose SentinelX directly to the public internet.
+- **Not externally audited**: No independent penetration test or security certification has been performed.
+- **Narrow historical target scope**: Original OWASP Juice Shop testing covered one search endpoint and two basic XSS checks.
+- **PDF image support**: Inline PDF embedding supports verified PNG and JPEG images up to `2 MB`; WebP evidence is listed by metadata and SHA-256 hash.
+- **Dynamic DOCX export**: Out of scope; the preserved original `.docx` remains downloadable verbatim.
+- **Runtime warning**: Built-in `node:sqlite` emits a standard `ExperimentalWarning` in Node.js 22.x.
+- **Root-level duplicate artifacts**: Original root copies of the 5 PNGs and `.docx` remain intentionally untouched (verified byte-identical by SHA-256) to preserve historical repository structure.
+- **Manual browser verification pending**: Visual/interactive testing and portfolio screenshots are postponed.
+
+### Planned Future Improvements
+- Add proper session-based authentication, RBAC, CSRF protection, and reverse-proxy TLS deployment templates.
+- Support PostgreSQL persistence for concurrent multi-user deployments.
+- Add optional normalized import of external tool outputs (e.g., SARIF / OWASP ZAP) while preserving manual verification gates.
+- Add automated Playwright end-to-end visual/accessibility tests and capture portfolio screenshots.
+- Add optional malware scanning and detached digital signatures for exported reports.

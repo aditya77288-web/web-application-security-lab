@@ -1569,7 +1569,10 @@ tbody tr:last-child td {
   font-size: 13.5px;
   cursor: pointer;
 }
-
+.auth-check-box:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 .auth-check-box input[type="checkbox"] {
   margin-top: 3px;
   width: 17px;
@@ -2229,6 +2232,11 @@ tbody tr:last-child td {
   background: var(--glass-fill-hover);
 }
 
+.report-check-option:focus-within {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
 .report-check-option input[type="checkbox"] {
   margin-top: 3px;
   width: 16px;
@@ -2314,5 +2322,9 @@ tbody tr:last-child td {
   .dock-btn {
     padding: 7px 2px;
     font-size: 9.5px;
+  }
+
+  .dock-btn span {
+    white-space: nowrap;
   }
 }

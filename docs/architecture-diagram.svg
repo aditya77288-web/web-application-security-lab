@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 790" width="1280" height="790" role="img" aria-labelledby="title desc">
+  <title id="title">SentinelX System Architecture Diagram</title>
+  <desc id="desc">Layered architecture diagram showing the SentinelX vanilla JavaScript Fluid Glass frontend, Express 4 backend with security middleware and API routers, domain services including Evidence Vault, Retesting, and Report Generation engines, and isolated local persistence layers (SQLite, Vault, Generated Reports, and preserved original assets).</desc>
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060b18" />
+      <stop offset="52%" stop-color="#0b132b" />
+      <stop offset="100%" stop-color="#091529" />
+    </linearGradient>
+    <radialGradient id="glowViolet" cx="14%" cy="10%" r="48%">
+      <stop offset="0%" stop-color="#8b5cf6" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="glowCyan" cx="88%" cy="86%" r="46%">
+      <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#06b6d4" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accentBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366f1" />
+      <stop offset="50%" stop-color="#3b82f6" />
+      <stop offset="100%" stop-color="#06b6d4" />
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172342" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#0f1830" stop-opacity="0.92" />
+    </linearGradient>
+    <linearGradient id="storeBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#13263d" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#0d1b2c" stop-opacity="0.95" />
+    </linearGradient>
+    <linearGradient id="archiveBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#221b3d" stop-opacity="0.92" />
+      <stop offset="100%" stop-color="#161229" stop-opacity="0.92" />
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#7dd3fc" />
+    </marker>
+    <marker id="arrowViolet" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#c4b5fd" />
+    </marker>
+    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+      <path d="M 1 1 L 9 5 L 1 9 z" fill="#6ee7b7" />
+    </marker>
+  </defs>
+
+  <style>
+    text { font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, -apple-system, sans-serif; }
+    .mono { font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .layer-tag { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; fill: #93c5fd; }
+    .box-title { font-size: 13.5px; font-weight: 700; fill: #f1f5ff; }
+    .box-sub { font-size: 11px; fill: #9fb2d1; }
+    .box-mono { font-size: 10px; fill: #7dd3fc; }
+    .badge { font-size: 10px; font-weight: 600; fill: #e2e8f0; }
+    .legend { font-size: 10.5px; fill: #9fb2d1; }
+  </style>
+
+  <!-- Background -->
+  <rect width="1280" height="790" fill="url(#bg)" />
+  <rect width="1280" height="790" fill="url(#glowViolet)" />
+  <rect width="1280" height="790" fill="url(#glowCyan)" />
+  <rect x="0" y="0" width="1280" height="5" fill="url(#accentBar)" />
+
+  <!-- Header -->
+  <text x="44" y="46" font-size="25" font-weight="800" fill="#f8fafc" letter-spacing="-0.02em">SentinelX — System Architecture</text>
+  <text x="44" y="69" font-size="12.5" fill="#9fb2d1">Local Web Application Security Assessment &amp; Hardening Platform · Node.js &gt;=22.13 · Express 4 · Vanilla ES Modules · node:sqlite</text>
+  <rect x="1032" y="28" width="204" height="30" rx="15" fill="#1e293b" stroke="#38bdf8" stroke-opacity="0.45" />
+  <text x="1134" y="47" text-anchor="middle" font-size="11" font-weight="600" fill="#7dd3fc">Single-User Local Architecture</text>
+
+  <!-- ==================== LAYER 1: FRONTEND ==================== -->
+  <rect x="38" y="92" width="1204" height="110" rx="16" fill="#0f172a" fill-opacity="0.6" stroke="#6366f1" stroke-opacity="0.45" />
+  <text x="58" y="114" class="layer-tag">1 · Client Presentation Layer (public/ — Static, Zero Build Step)</text>
+  <text x="1220" y="114" text-anchor="end" class="box-mono">Strict CSP · Zero innerHTML · textContent / createElement DOM</text>
+
+  <rect x="58" y="128" width="212" height="58" rx="10" fill="url(#cardBg)" stroke="#818cf8" stroke-opacity="0.5" />
+  <text x="72" y="150" class="box-title">App Shell &amp; Theme</text>
+  <text x="72" y="166" class="box-sub">Fluid Glass UI · Dark / Light</text>
+  <text x="72" y="179" class="box-mono">index.html · theme.js · tokens.css</text>
+
+  <rect x="286" y="128" width="318" height="58" rx="10" fill="url(#cardBg)" stroke="#60a5fa" stroke-opacity="0.5" />
+  <text x="300" y="150" class="box-title">Core Assessment Views</text>
+  <text x="300" y="166" class="box-sub">Dashboard · Assessments · Findings · Archive</text>
+  <text x="300" y="179" class="box-mono">overview.js · assessments.js · findings.js · archive.js</text>
+
+  <rect x="620" y="128" width="316" height="58" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.5" />
+  <text x="634" y="150" class="box-title">Security Workflow Views</text>
+  <text x="634" y="166" class="box-sub">Evidence Vault · Retesting · Reports · Tools</text>
+  <text x="634" y="179" class="box-mono">vault.js · retesting.js · reports.js · cvss.js · sqlLab.js</text>
+
+  <rect x="952" y="128" width="270" height="58" rx="10" fill="url(#cardBg)" stroke="#22d3ee" stroke-opacity="0.5" />
+  <text x="966" y="150" class="box-title">API Client &amp; Sandboxed Preview</text>
+  <text x="966" y="166" class="box-sub">fetch wrapper · &lt;dialog&gt; · iframe sandbox=""</text>
+  <text x="966" y="179" class="box-mono">api.js · dom.js · modal.js · toast.js</text>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="640" y1="202" x2="640" y2="232" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="652" y="222" class="box-mono">HTTP / JSON (max 64 KB) &amp; multipart/form-data (max 5 MB)</text>
+
+  <!-- ==================== LAYER 2: EXPRESS + MIDDLEWARE + ROUTES ==================== -->
+  <rect x="38" y="234" width="1204" height="178" rx="16" fill="#0f172a" fill-opacity="0.6" stroke="#3b82f6" stroke-opacity="0.45" />
+  <text x="58" y="256" class="layer-tag">2 · Express 4 Backend, Security Middleware &amp; API Routing (server.js · src/app.js)</text>
+  <text x="1220" y="256" text-anchor="end" class="box-mono">x-powered-by disabled · trust proxy = 1 · Graceful SIGTERM/SIGINT</text>
+
+  <!-- Middleware row -->
+  <rect x="58" y="268" width="274" height="52" rx="10" fill="url(#cardBg)" stroke="#a78bfa" stroke-opacity="0.55" />
+  <text x="72" y="290" class="box-title">securityHeaders.js</text>
+  <text x="72" y="307" class="box-sub">CSP · nosniff · CORP · Referrer · no-store API</text>
+
+  <rect x="348" y="268" width="290" height="52" rx="10" fill="url(#cardBg)" stroke="#a78bfa" stroke-opacity="0.55" />
+  <text x="362" y="290" class="box-title">validate.js</text>
+  <text x="362" y="307" class="box-sub">Type/length/enum checks · URL &amp; CVSS rules</text>
+
+  <rect x="654" y="268" width="290" height="52" rx="10" fill="url(#cardBg)" stroke="#a78bfa" stroke-opacity="0.55" />
+  <text x="668" y="290" class="box-title">multipart.js</text>
+  <text x="668" y="307" class="box-sub">Streaming parser · 25-part cap · proto guard</text>
+
+  <rect x="960" y="268" width="262" height="52" rx="10" fill="url(#cardBg)" stroke="#a78bfa" stroke-opacity="0.55" />
+  <text x="974" y="290" class="box-title">errorHandler.js</text>
+  <text x="974" y="307" class="box-sub">Safe JSON errors · 400/404/405/413/500</text>
+
+  <!-- Routes row -->
+  <rect x="58" y="334" width="186" height="62" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.45" />
+  <text x="72" y="356" class="box-title">Dashboard &amp; Ref</text>
+  <text x="72" y="372" class="box-mono">/api/v1/dashboard</text>
+  <text x="72" y="386" class="box-mono">/api/v1/reference</text>
+
+  <rect x="258" y="334" width="204" height="62" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.45" />
+  <text x="272" y="356" class="box-title">Assessments &amp; Finds</text>
+  <text x="272" y="372" class="box-mono">/api/v1/assessments</text>
+  <text x="272" y="386" class="box-mono">/api/v1/findings</text>
+
+  <rect x="476" y="334" width="194" height="62" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.45" />
+  <text x="490" y="356" class="box-title">Evidence Vault API</text>
+  <text x="490" y="372" class="box-mono">/api/v1/evidence</text>
+  <text x="490" y="386" class="box-sub">upload · file · download · verify</text>
+
+  <rect x="684" y="334" width="180" height="62" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.45" />
+  <text x="698" y="356" class="box-title">Retesting &amp; CVSS</text>
+  <text x="698" y="372" class="box-mono">/api/v1/retests</text>
+  <text x="698" y="386" class="box-mono">/api/v1/cvss/calculate</text>
+
+  <rect x="878" y="334" width="174" height="62" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.45" />
+  <text x="892" y="356" class="box-title">Reports API</text>
+  <text x="892" y="372" class="box-mono">/api/v1/reports</text>
+  <text x="892" y="386" class="box-sub">preview · generate · verify</text>
+
+  <rect x="1066" y="334" width="156" height="62" rx="10" fill="url(#cardBg)" stroke="#c4b5fd" stroke-opacity="0.45" />
+  <text x="1080" y="356" class="box-title">Legacy APIs</text>
+  <text x="1080" y="372" class="box-mono">/api/health · /overview</text>
+  <text x="1080" y="386" class="box-mono">/report · /sql-demo</text>
+
+  <!-- Connectors 2 -> 3 -->
+  <line x1="255" y1="412" x2="255" y2="444" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="573" y1="412" x2="573" y2="444" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)" />
+  <line x1="948" y1="412" x2="948" y2="444" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)" />
+
+  <!-- ==================== LAYER 3: DOMAIN SERVICES ==================== -->
+  <rect x="38" y="446" width="1204" height="128" rx="16" fill="#0f172a" fill-opacity="0.6" stroke="#06b6d4" stroke-opacity="0.45" />
+  <text x="58" y="468" class="layer-tag">3 · Domain &amp; Security Services (src/services/)</text>
+  <text x="1220" y="468" text-anchor="end" class="box-mono">Parameterized SQL · Fail-Closed Validation · Server-Authoritative Scoring</text>
+
+  <rect x="58" y="482" width="286" height="76" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.55" />
+  <text x="72" y="505" class="box-title">Store, Assessments &amp; Retests</text>
+  <text x="72" y="522" class="box-sub">CRUD · Lifecycle transitions · Audit log</text>
+  <text x="72" y="537" class="box-sub">Locked Verified Fixed retest guard</text>
+  <text x="72" y="551" class="box-mono">store.js · cvss.js · classifications.js</text>
+
+  <rect x="360" y="482" width="286" height="76" rx="10" fill="url(#cardBg)" stroke="#38bdf8" stroke-opacity="0.55" />
+  <text x="374" y="505" class="box-title">Evidence Vault Service</text>
+  <text x="374" y="522" class="box-sub">Magic-byte &amp; MIME anti-spoofing</text>
+  <text x="374" y="537" class="box-sub">UUID write (0o600) · lstat · SHA-256</text>
+  <text x="374" y="551" class="box-mono">fileVault.js · evidenceService.js</text>
+
+  <rect x="662" y="482" width="332" height="76" rx="10" fill="url(#cardBg)" stroke="#22d3ee" stroke-opacity="0.55" />
+  <text x="676" y="505" class="box-title">Report Generation Engine</text>
+  <text x="676" y="522" class="box-sub">Snapshot builder · HTML/CSS escaping</text>
+  <text x="676" y="537" class="box-sub">PDFKit A4 renderer · PNG zlib pre-check</text>
+  <text x="676" y="551" class="box-mono">reportDataBuilder · Html · Pdf · reportStorage.js</text>
+
+  <rect x="1010" y="482" width="212" height="76" rx="10" fill="url(#cardBg)" stroke="#c4b5fd" stroke-opacity="0.5" />
+  <text x="1024" y="505" class="box-title">Lab &amp; Legacy Services</text>
+  <text x="1024" y="522" class="box-sub">Parameterized SQL simulator</text>
+  <text x="1024" y="537" class="box-sub">Original .docx path allowlist</text>
+  <text x="1024" y="551" class="box-mono">sqlDemoService · reportService.js</text>
+
+  <!-- Connectors 3 -> 4 -->
+  <line x1="201" y1="574" x2="201" y2="610" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="503" y1="574" x2="503" y2="610" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="828" y1="574" x2="828" y2="610" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <line x1="1116" y1="574" x2="1116" y2="610" stroke="#c4b5fd" stroke-width="2" marker-end="url(#arrowViolet)" />
+
+  <!-- ==================== LAYER 4: ISOLATED PERSISTENCE & ASSETS ==================== -->
+  <rect x="38" y="612" width="1204" height="122" rx="16" fill="#0b1526" fill-opacity="0.78" stroke="#10b981" stroke-opacity="0.45" />
+  <text x="58" y="634" class="layer-tag" style="fill:#6ee7b7;">4 · Isolated Persistence &amp; Preserved Artifacts (Outside public/ — Runtime data/ is Gitignored)</text>
+
+  <rect x="58" y="646" width="286" height="72" rx="10" fill="url(#storeBg)" stroke="#34d399" stroke-opacity="0.55" />
+  <text x="72" y="669" class="box-title">SQLite Database (WAL · FK ON)</text>
+  <text x="72" y="685" class="box-mono">data/sentinelx.db</text>
+  <text x="72" y="700" class="box-sub">assessments · findings · evidence · retests</text>
+  <text x="72" y="712" class="box-sub">status_history · activity_log · generated_reports</text>
+
+  <rect x="360" y="646" width="286" height="72" rx="10" fill="url(#storeBg)" stroke="#34d399" stroke-opacity="0.55" />
+  <text x="374" y="669" class="box-title">Evidence Vault Storage</text>
+  <text x="374" y="685" class="box-mono">data/vault/  (0o600 · UUID files)</text>
+  <text x="374" y="700" class="box-sub">PNG · JPEG · WebP · TXT · JSON (max 5 MB)</text>
+  <text x="374" y="712" class="box-sub">No direct static serving · Symlink-rejected</text>
+
+  <rect x="662" y="646" width="332" height="72" rx="10" fill="url(#storeBg)" stroke="#34d399" stroke-opacity="0.55" />
+  <text x="676" y="669" class="box-title">Secure Report Storage</text>
+  <text x="676" y="685" class="box-mono">data/generated-reports/  (0o600 · UUID)</text>
+  <text x="676" y="700" class="box-sub">Versioned PDF &amp; Print-Friendly HTML exports</text>
+  <text x="676" y="712" class="box-sub">Boundary-checked · SHA-256 verified downloads</text>
+
+  <rect x="1010" y="646" width="212" height="72" rx="10" fill="url(#archiveBg)" stroke="#c4b5fd" stroke-opacity="0.55" />
+  <text x="1024" y="669" class="box-title">Preserved Lab Assets</text>
+  <text x="1024" y="685" class="box-mono">evidence/ · reports/ · scripts/</text>
+  <text x="1024" y="700" class="box-sub">5 original PNGs · Original .docx</text>
+  <text x="1024" y="712" class="box-sub">secure_sql_demo.py (read-only)</text>
+
+  <!-- Legend Footer -->
+  <line x1="58" y1="762" x2="86" y2="762" stroke="#7dd3fc" stroke-width="2" marker-end="url(#arrow)" />
+  <text x="94" y="766" class="legend">Validated API / service call</text>
+  <line x1="274" y1="762" x2="302" y2="762" stroke="#6ee7b7" stroke-width="2" marker-end="url(#arrowGreen)" />
+  <text x="310" y="766" class="legend">Isolated runtime persistence (gitignored)</text>
+  <line x1="564" y1="762" x2="592" y2="762" stroke="#c4b5fd" stroke-width="2" marker-end="url(#arrowViolet)" />
+  <text x="600" y="766" class="legend">Read-only preserved lab artifact</text>
+  <text x="1222" y="766" text-anchor="end" class="legend">Diagram reflects implemented codebase (Phase 1–5) · No auth/RBAC layer exists</text>
+</svg>

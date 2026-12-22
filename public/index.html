@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Web Application Security Lab — SentinelX</title>
+    <title>SentinelX — Web Application Security Assessment &amp; Hardening Lab</title>
     <meta
       name="description"
-      content="OWASP Juice Shop security assessment report, Burp Suite evidence gallery, and interactive SQL injection prevention demonstration."
+      content="Local web application security assessment workspace with OWASP/CWE findings, FIRST CVSS v3.1 scoring, SHA-256 Evidence Vault, vulnerability retesting, SQL lab, and PDF/HTML reporting."
     />
-    <meta property="og:title" content="Web Application Security Lab — SentinelX" />
+    <meta property="og:title" content="SentinelX — Web Application Security Assessment &amp; Hardening Lab" />
     <meta
       property="og:description"
-      content="OWASP Juice Shop security assessment report, Burp Suite evidence gallery, and interactive SQL injection prevention demonstration."
+      content="Local web application security assessment workspace with OWASP/CWE findings, FIRST CVSS v3.1 scoring, SHA-256 Evidence Vault, vulnerability retesting, SQL lab, and PDF/HTML reporting."
     />
     <script src="/js/theme-init.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,7 +49,7 @@
 
           <nav class="nav-track" id="desktop-nav" aria-label="Primary views">
             <div class="nav-lens" id="nav-lens" aria-hidden="true"></div>
-            <button class="nav-tab is-active" type="button" data-view="overview">Dashboard</button>
+            <button class="nav-tab is-active" type="button" data-view="overview" aria-current="page">Dashboard</button>
             <button class="nav-tab" type="button" data-view="assessments">Assessments</button>
             <button class="nav-tab" type="button" data-view="findings">Findings</button>
             <button class="nav-tab" type="button" data-view="vault">Vault</button>
@@ -75,7 +75,12 @@
                 <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
               </svg>
             </button>
-            <a class="btn btn-luminous btn-sm nav-cta" href="/api/report">Report (.docx)</a>
+            <a
+              class="btn btn-luminous btn-sm nav-cta"
+              href="/api/report"
+              title="Download preserved original OWASP Juice Shop DOCX report"
+              aria-label="Download preserved original OWASP Juice Shop DOCX report"
+            >Original .docx</a>
           </div>
         </div>
       </header>
@@ -102,7 +107,7 @@
 
       <!-- Floating Bottom Liquid-Glass Dock (Mobile & Tablet) -->
       <nav class="mobile-dock glass-island" id="mobile-nav" aria-label="Mobile navigation">
-        <button class="dock-btn is-active" type="button" data-view="overview" aria-label="Dashboard">
+        <button class="dock-btn is-active" type="button" data-view="overview" aria-label="Dashboard" aria-current="page">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="3" y="3" width="7" height="7" rx="1.8" />
             <rect x="14" y="3" width="7" height="7" rx="1.8" />
@@ -146,7 +151,7 @@
             <line x1="8" y1="13" x2="16" y2="13" />
             <line x1="8" y1="17" x2="13" y2="17" />
           </svg>
-          <span>Reports</span>
+          <span>Rpts</span>
         </button>
         <button class="dock-btn" type="button" data-view="tools" aria-label="Tools">
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
