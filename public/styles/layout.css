@@ -1,0 +1,416 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--bg-canvas);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.58;
+  color: var(--text-primary);
+  background: var(--bg-canvas);
+  transition: background-color var(--dur-med) var(--ease-liquid),
+    color var(--dur-med) var(--ease-liquid);
+  overflow-x: clip;
+}
+
+:root[data-theme="dark"] body {
+  letter-spacing: 0.006em;
+}
+
+/* Vivid organic aurora mesh underneath frosted glass */
+.ambient-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 15% 10%, var(--bg-deep), transparent 72%),
+    var(--bg-canvas);
+}
+
+.aurora-ribbon {
+  position: absolute;
+  border-radius: 42% 58% 64% 36% / 44% 38% 62% 56%;
+  filter: blur(82px);
+  will-change: transform;
+  transition: background-color var(--dur-med) var(--ease-liquid),
+    opacity var(--dur-med) var(--ease-liquid);
+}
+
+.ribbon-violet {
+  width: 56vw;
+  height: 46vw;
+  max-width: 780px;
+  max-height: 620px;
+  top: -18%;
+  left: -10%;
+  background: var(--light-violet);
+  animation: floatViolet 22s ease-in-out infinite alternate;
+}
+
+.ribbon-blue {
+  width: 52vw;
+  height: 44vw;
+  max-width: 720px;
+  max-height: 600px;
+  top: 10%;
+  right: -12%;
+  background: var(--light-blue);
+  animation: floatBlue 26s ease-in-out infinite alternate;
+}
+
+.ribbon-cyan {
+  width: 50vw;
+  height: 40vw;
+  max-width: 680px;
+  max-height: 540px;
+  bottom: -18%;
+  left: 24%;
+  background: var(--light-cyan);
+  animation: floatCyan 24s ease-in-out infinite alternate;
+}
+
+.caustic-sheen {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 72% 28%, var(--caustic-a), transparent 36%),
+    radial-gradient(circle at 26% 72%, var(--caustic-b), transparent 38%);
+}
+
+@keyframes floatViolet {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(6vw, 5vh, 0) rotate(12deg) scale(1.08);
+  }
+}
+
+@keyframes floatBlue {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(-5vw, 7vh, 0) rotate(-10deg) scale(1.1);
+  }
+}
+
+@keyframes floatCyan {
+  from {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  to {
+    transform: translate3d(-4vw, -6vh, 0) rotate(9deg) scale(1.06);
+  }
+}
+
+/* Primary centered fluid shell */
+.fluid-shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Floating Liquid-Glass Nav Island */
+.floating-nav-wrap {
+  position: sticky;
+  top: 14px;
+  z-index: 30;
+  padding: 0 20px;
+  display: flex;
+  justify-content: center;
+}
+
+.glass-island {
+  position: relative;
+  background: var(--glass-fill-island);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-spec-top);
+  transition: background var(--dur-med) var(--ease-liquid),
+    box-shadow var(--dur-med) var(--ease-liquid);
+}
+
+/* Masked 1px iridescent liquid-glass refraction rim */
+.glass-island::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: var(--glass-rim);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.floating-nav {
+  width: 100%;
+  max-width: 1240px;
+  height: 62px;
+  padding: 0 10px 0 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text-primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.brand-crest {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--accent-start), var(--accent-mid) 55%, var(--accent-end));
+  box-shadow: var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.45);
+}
+
+.brand-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+/* Sliding liquid-glass lens nav track */
+.nav-track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--glass-fill-soft);
+  border: 1px solid var(--glass-line);
+}
+
+.nav-lens {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  width: 88px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.2),
+    rgba(99, 102, 241, 0.16) 55%,
+    rgba(6, 182, 212, 0.18)
+  );
+  border: 1px solid var(--glass-line-strong);
+  box-shadow: inset 0 1px 0 var(--glass-spec-top), 0 4px 14px -4px rgba(59, 130, 246, 0.35);
+  pointer-events: none;
+  transform: translate3d(4px, 0, 0);
+  transition: transform var(--dur-med) var(--ease-spring),
+    width var(--dur-med) var(--ease-spring),
+    opacity var(--dur-fast) var(--ease-liquid);
+}
+
+:root[data-theme="light"] .nav-lens {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.96),
+    rgba(224, 238, 255, 0.88)
+  );
+  box-shadow: inset 0 1px 0 #ffffff, 0 6px 16px -6px rgba(37, 99, 235, 0.28);
+}
+
+.nav-tab {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  border: 0;
+  background: transparent;
+  padding: 8px 12px;
+  border-radius: var(--radius-pill);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: color var(--dur-fast) var(--ease-liquid);
+}
+
+.nav-tab:hover {
+  color: var(--text-primary);
+}
+
+.nav-tab.is-active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+/* Main workspace viewport */
+.fluid-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 34px 24px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.view-panel {
+  display: none;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.view-panel.is-active {
+  display: flex;
+  animation: fluidEnter 320ms var(--ease-liquid) both;
+}
+
+@keyframes fluidEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.992);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.fluid-footer {
+  max-width: 1240px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 24px 28px;
+}
+
+.footer-capsule {
+  padding: 16px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  border-radius: var(--radius-pill);
+}
+
+/* Floating mobile dock */
+.mobile-dock {
+  display: none;
+}
+
+@media (max-width: 1060px) {
+  .nav-track {
+    display: none;
+  }
+
+  .floating-nav-wrap {
+    top: 10px;
+    padding: 0 12px;
+  }
+
+  .floating-nav {
+    height: 54px;
+  }
+
+  .fluid-main {
+    padding: 22px 14px 104px;
+    gap: 18px;
+  }
+
+  .fluid-footer {
+    padding: 0 14px 96px;
+  }
+
+  .footer-capsule {
+    border-radius: var(--radius-plane);
+    padding: 14px 18px;
+  }
+
+  .mobile-dock {
+    position: fixed;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    padding: 5px;
+    gap: 1px;
+  }
+
+  .dock-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 8px 4px;
+    border-radius: var(--radius-pill);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-family: inherit;
+    font-size: 10.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-liquid),
+      color var(--dur-fast) var(--ease-liquid);
+  }
+
+  .dock-btn.is-active {
+    color: var(--text-primary);
+    font-weight: 600;
+    background: var(--accent-soft);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .aurora-ribbon {
+    animation: none;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

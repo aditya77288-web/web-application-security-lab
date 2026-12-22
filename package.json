@@ -7,8 +7,9 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -e \"console.log('Static assets ready')\"",
-    "lint": "node --check server.js && node --check public/app.js"
+    "build": "node -e \"console.log('SentinelX Phase 1 assets ready')\"",
+    "lint": "node -e \"const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');const walk=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.js')?[path.join(d,e.name)]:[]):[];const files=['server.js',...walk('src'),...walk('public/js'),...walk('tests')];for(const f of files)execFileSync(process.execPath,['--check',f],{stdio:'inherit'});console.log('Checked',files.length,'JS files');\"",
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=20"

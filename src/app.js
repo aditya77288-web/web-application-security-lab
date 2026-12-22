@@ -1,0 +1,64 @@
+import express from 'express';
+import path from 'node:path';
+import { getVaultDir, PUBLIC_DIR } from './config/paths.js';
+import { errorHandler, notFoundApiHandler } from './middleware/errorHandler.js';
+import { securityHeaders } from './middleware/securityHeaders.js';
+import { createAssessmentsRouter } from './routes/assessments.js';
+import { cvssRouter } from './routes/cvss.js';
+import { createDashboardRouter } from './routes/dashboard.js';
+import { evidenceRouter } from './routes/evidence.js';
+import { createEvidenceVaultRouter } from './routes/evidenceVault.js';
+import { createFindingsRouter } from './routes/findings.js';
+import { overviewRouter } from './routes/overview.js';
+import { reportRouter } from './routes/report.js';
+import { createRetestsRouter } from './routes/retests.js';
+import { sqlDemoRouter } from './routes/sqlDemo.js';
+import { createStore } from './services/store.js';
+
+export function createApp(options = {}) {
+  const store = options.store || createStore(options.dbPath);
+  const vaultDir = options.vaultDir || getVaultDir();
+
+  const app = express();
+  app.disable('x-powered-by');
+  app.set('trust proxy', 1);
+  app.locals.store = store;
+  app.locals.vaultDir = vaultDir;
+
+  app.use(securityHeaders);
+
+  // Mount multipart Evidence Vault upload route BEFORE express.json so raw streams stay intact
+  app.use(express.json({ limit: '64kb', strict: true }));
+
+  // Phase 2 & Phase 3 v1 management APIs
+  app.use(createDashboardRouter(store));
+  app.use(createAssessmentsRouter(store));
+  app.use(createFindingsRouter(store));
+  app.use(createEvidenceVaultRouter(store, vaultDir));
+  app.use(createRetestsRouter(store));
+  app.use(cvssRouter);
+
+  // Preserved Phase 1 & legacy endpoints
+  app.use(overviewRouter);
+  app.use(evidenceRouter);
+  app.use(sqlDemoRouter);
+  app.use(reportRouter);
+
+  app.use(express.static(PUBLIC_DIR, { dotfiles: 'ignore', index: 'index.html' }));
+
+  app.get('/favicon.ico', (_req, res) => {
+    res.status(204).end();
+  });
+
+  app.use('/api', notFoundApiHandler);
+
+  app.use((_req, res, next) => {
+    res.sendFile(path.join(PUBLIC_DIR, 'index.html'), (err) => {
+      if (err) next(err);
+    });
+  });
+
+  app.use(errorHandler);
+
+  return app;
+}
