@@ -2,7 +2,7 @@
 node_modules/
 
 # Runtime SQLite databases and isolated Evidence Vault uploads
-data/
+/data/
 *.db
 *.db-shm
 *.db-wal
@@ -16,11 +16,11 @@ data/
 !.env.example
 
 # Logs and temporary files
-logs/
+/logs/
 *.log
 npm-debug.log*
-tmp/
-.tmp/
+/tmp/
+/.tmp/
 
 # OS and editor artifacts
 .DS_Store
