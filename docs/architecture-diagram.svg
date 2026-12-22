@@ -223,5 +223,5 @@
   <text x="310" y="766" class="legend">Isolated runtime persistence (gitignored)</text>
   <line x1="564" y1="762" x2="592" y2="762" stroke="#c4b5fd" stroke-width="2" marker-end="url(#arrowViolet)" />
   <text x="600" y="766" class="legend">Read-only preserved lab artifact</text>
-  <text x="1222" y="766" text-anchor="end" class="legend">Diagram reflects implemented codebase (Phase 1–5) · No auth/RBAC layer exists</text>
+  <text x="1222" y="766" text-anchor="end" class="legend">Implemented runtime architecture (no auth/RBAC or TLS layer) · Portfolio Report Edition</text>
 </svg>
