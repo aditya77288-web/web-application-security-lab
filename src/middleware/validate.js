@@ -7,6 +7,8 @@ import {
   EVIDENCE_CATEGORIES,
   FINDING_STATUSES,
   OWASP_TOP_10,
+  REPORT_CLASSIFICATIONS,
+  REPORT_FORMATS,
   RETEST_RESULTS,
   SEVERITIES,
   VULNERABILITY_CATEGORIES,
@@ -460,4 +462,77 @@ export function validateStatusTransitionPayload(body) {
   const retestId = readOptionalId(body, 'retestId', 'Retest ID') ?? null;
 
   return { newStatus, verificationNotes, retestId };
+}
+
+function readOptionalBoolean(obj, key, defaultValue) {
+  const val = obj[key];
+  if (val === undefined) return defaultValue;
+  if (typeof val !== 'boolean') {
+    throw new AppError(400, 'INVALID_FIELD_TYPE', `${key} must be a boolean`);
+  }
+  return val;
+}
+
+export function validateReportPayload(body, { requireFormat = true } = {}) {
+  if (!isPlainObject(body)) {
+    throw new AppError(400, 'INVALID_BODY', 'Request body must be a JSON object');
+  }
+
+  const assessmentId = readBoundedString(body, 'assessmentId', {
+    required: true,
+    maxLen: 64,
+    label: 'Assessment ID',
+  });
+
+  let normalizedFormat = requireFormat ? undefined : 'html';
+  if (body.format !== undefined) {
+    if (typeof body.format !== 'string') {
+      throw new AppError(400, 'INVALID_FIELD_TYPE', 'Report format must be a string');
+    }
+    normalizedFormat = body.format.trim().toLowerCase();
+  }
+  const format = validateEnum(
+    normalizedFormat,
+    REPORT_FORMATS,
+    'report format',
+    requireFormat
+  );
+
+  const title = readBoundedString(body, 'title', {
+    required: false,
+    maxLen: 160,
+    label: 'Report title',
+  });
+
+  const classificationLabel =
+    validateEnum(
+      body.classificationLabel,
+      REPORT_CLASSIFICATIONS,
+      'classification label',
+      false
+    ) || REPORT_CLASSIFICATIONS[0];
+
+  const preparedBy = readBoundedString(body, 'preparedBy', {
+    required: false,
+    maxLen: 120,
+    label: 'Prepared by',
+  });
+
+  const executiveNote = readBoundedString(body, 'executiveNote', {
+    required: false,
+    maxLen: 2000,
+    label: 'Executive note',
+  });
+
+  return {
+    assessmentId,
+    format: format || 'html',
+    title: title || '',
+    classificationLabel,
+    preparedBy: preparedBy || '',
+    executiveNote: executiveNote || '',
+    includeEvidenceImages: readOptionalBoolean(body, 'includeEvidenceImages', true),
+    includeRetests: readOptionalBoolean(body, 'includeRetests', true),
+    includeMethodology: readOptionalBoolean(body, 'includeMethodology', true),
+  };
 }

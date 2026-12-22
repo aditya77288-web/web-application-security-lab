@@ -3,6 +3,7 @@ import {
   fetchDashboard,
   fetchFindings,
   fetchReference,
+  fetchReports,
   fetchRetestDashboard,
   fetchRetests,
   fetchVaultEvidence,
@@ -23,6 +24,7 @@ import {
   renderFindingsView,
 } from './views/findings.js';
 import { renderOverviewView } from './views/overview.js';
+import { renderReportsView } from './views/reports.js';
 import {
   openCreateRetestModal,
   openRetestDetailModal,
@@ -37,6 +39,7 @@ const VALID_VIEWS = new Set([
   'findings',
   'vault',
   'retesting',
+  'reports',
   'tools',
   'archive',
 ]);
@@ -50,6 +53,8 @@ const state = {
   vaultEvidence: [],
   retestDashboard: null,
   retests: [],
+  reports: [],
+  reportStats: null,
   overview: null,
   evidenceItems: [],
   toolsController: null,
@@ -196,6 +201,7 @@ function renderDynamicViews(lightbox) {
   const findingsEl = document.getElementById('view-findings');
   const vaultEl = document.getElementById('view-vault');
   const retestingEl = document.getElementById('view-retesting');
+  const reportsEl = document.getElementById('view-reports');
 
   const onRefresh = () => refreshDynamicData(lightbox);
 
@@ -280,11 +286,17 @@ function renderDynamicViews(lightbox) {
     reference: state.reference,
     onRefresh,
   });
+
+  renderReportsView(reportsEl, state.reports, state.reportStats, {
+    assessments: state.assessments,
+    reference: state.reference,
+    onRefresh,
+  });
 }
 
 async function refreshDynamicData(lightbox) {
   try {
-    const [dashboard, assessmentsPayload, findingsPayload, vaultPayload, retestDash, retestsPayload] =
+    const [dashboard, assessmentsPayload, findingsPayload, vaultPayload, retestDash, retestsPayload, reportsPayload] =
       await Promise.all([
         fetchDashboard(),
         fetchAssessments({ sort: 'newest' }),
@@ -292,6 +304,7 @@ async function refreshDynamicData(lightbox) {
         fetchVaultEvidence({ sort: 'newest' }),
         fetchRetestDashboard(),
         fetchRetests({ sort: 'newest' }),
+        fetchReports({ sort: 'newest' }),
       ]);
     state.dashboard = dashboard;
     state.assessments = assessmentsPayload.items || [];
@@ -299,6 +312,8 @@ async function refreshDynamicData(lightbox) {
     state.vaultEvidence = vaultPayload.items || [];
     state.retestDashboard = retestDash;
     state.retests = retestsPayload.items || [];
+    state.reports = reportsPayload.items || [];
+    state.reportStats = reportsPayload.stats || null;
     renderDynamicViews(lightbox);
   } catch (err) {
     showToast(err?.message || 'Failed to refresh workspace data', 'error');
@@ -321,6 +336,7 @@ async function loadWorkspace(lightbox) {
       vaultPayload,
       retestDash,
       retestsPayload,
+      reportsPayload,
       overview,
       evidencePayload,
       demoData,
@@ -332,6 +348,7 @@ async function loadWorkspace(lightbox) {
       fetchVaultEvidence({ sort: 'newest' }),
       fetchRetestDashboard(),
       fetchRetests({ sort: 'newest' }),
+      fetchReports({ sort: 'newest' }),
       requestJson('/api/overview'),
       requestJson('/api/evidence'),
       requestJson('/api/sql-demo'),
@@ -344,6 +361,8 @@ async function loadWorkspace(lightbox) {
     state.vaultEvidence = vaultPayload.items || [];
     state.retestDashboard = retestDash;
     state.retests = retestsPayload.items || [];
+    state.reports = reportsPayload.items || [];
+    state.reportStats = reportsPayload.stats || null;
     state.overview = overview;
     state.evidenceItems = evidencePayload.items || [];
 

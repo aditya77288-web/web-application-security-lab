@@ -214,3 +214,68 @@ export function updateRetest(id, payload) {
 export function transitionRetestStatus(id, payload) {
   return requestJson(`/api/v1/retests/${encodeURIComponent(id)}/transition`, jsonBody('POST', payload));
 }
+
+// Phase 5 — Professional Security Assessment Reports
+export function fetchReports(params) {
+  return requestJson(`/api/v1/reports${buildQuery(params)}`);
+}
+
+export function fetchReportDetail(id) {
+  return requestJson(`/api/v1/reports/${encodeURIComponent(id)}`);
+}
+
+export function generateReport(payload) {
+  return requestJson('/api/v1/reports/generate', {
+    ...jsonBody('POST', payload),
+    timeoutMs: 30000,
+  });
+}
+
+export function verifyReportIntegrity(id) {
+  return requestJson(`/api/v1/reports/${encodeURIComponent(id)}/verify`);
+}
+
+export function deleteReportRecord(id) {
+  return requestJson(`/api/v1/reports/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchReportPreviewHtml(urlOrPayload, timeoutMs = 25000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const isLive = typeof urlOrPayload === 'object' && urlOrPayload !== null;
+    const url = isLive ? '/api/v1/reports/preview' : urlOrPayload;
+    const opts = isLive
+      ? {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'text/html' },
+          body: JSON.stringify(urlOrPayload),
+          signal: controller.signal,
+        }
+      : {
+          headers: { Accept: 'text/html' },
+          signal: controller.signal,
+        };
+    const res = await fetch(url, opts);
+    if (!res.ok) {
+      let message = `Preview failed (HTTP ${res.status})`;
+      try {
+        const errPayload = await res.json();
+        if (errPayload?.error) message = errPayload.error;
+      } catch {
+        // Non-JSON error body
+      }
+      throw new Error(message);
+    }
+    return await res.text();
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Report preview timed out. Please retry.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}

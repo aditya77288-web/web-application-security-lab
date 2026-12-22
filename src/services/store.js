@@ -10,6 +10,7 @@ import {
   CONFIRMATION_STATES,
   EVIDENCE_CATEGORIES,
   FINDING_STATUSES,
+  REPORT_FORMATS,
   RETEST_RESULTS,
   SEVERITIES,
 } from '../data/classifications.js';
@@ -163,6 +164,46 @@ function toStatusHistoryDto(row) {
     newStatus: row.new_status,
     retestId: row.retest_id || null,
     verificationNotes: row.verification_notes || '',
+    createdAt: row.created_at,
+  };
+}
+
+function toReportDto(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    assessmentId: row.assessment_id || null,
+    assessmentRef: row.assessment_ref,
+    assessmentName: row.assessment_name_snapshot,
+    assessmentExists: Boolean(row.assessment_exists),
+    title: row.title,
+    versionNumber: Number(row.version_number),
+    versionLabel: row.version_label,
+    format: row.format,
+    classificationLabel: row.classification_label,
+    preparedBy: row.prepared_by,
+    storageFilename: row.storage_filename,
+    fileSize: Number(row.file_size),
+    sha256Hash: row.sha256_hash,
+    summary: {
+      findings: Number(row.finding_count),
+      critical: Number(row.critical_count),
+      high: Number(row.high_count),
+      medium: Number(row.medium_count),
+      low: Number(row.low_count),
+      informational: Number(row.info_count),
+      evidence: Number(row.evidence_count),
+      retests: Number(row.retest_count),
+    },
+    options: {
+      includeEvidenceImages: Boolean(row.include_evidence_images),
+      includeRetests: Boolean(row.include_retests),
+      includeMethodology: Boolean(row.include_methodology),
+      executiveNote: row.executive_note || '',
+    },
+    downloadUrl: `/api/v1/reports/${encodeURIComponent(row.id)}/download`,
+    previewUrl: `/api/v1/reports/${encodeURIComponent(row.id)}/preview`,
+    verifyUrl: `/api/v1/reports/${encodeURIComponent(row.id)}/verify`,
     createdAt: row.created_at,
   };
 }
@@ -371,6 +412,41 @@ export function createStore(dbPath = getDbPath()) {
     CREATE INDEX IF NOT EXISTS idx_retests_assessment ON retests(assessment_id);
     CREATE INDEX IF NOT EXISTS idx_retests_result ON retests(retest_result);
     CREATE INDEX IF NOT EXISTS idx_status_history_finding ON status_history(finding_id, id DESC);
+
+    CREATE TABLE IF NOT EXISTS generated_reports (
+      id TEXT PRIMARY KEY,
+      owner_id TEXT NOT NULL,
+      assessment_id TEXT,
+      assessment_ref TEXT NOT NULL,
+      assessment_name_snapshot TEXT NOT NULL,
+      title TEXT NOT NULL,
+      version_number INTEGER NOT NULL CHECK (version_number >= 1),
+      version_label TEXT NOT NULL,
+      format TEXT NOT NULL CHECK (format IN (${REPORT_FORMATS.map((f) => `'${f}'`).join(',')})),
+      classification_label TEXT NOT NULL DEFAULT 'Confidential — Internal Assessment',
+      prepared_by TEXT NOT NULL DEFAULT 'Not recorded',
+      storage_filename TEXT NOT NULL UNIQUE,
+      file_size INTEGER NOT NULL CHECK (file_size > 0),
+      sha256_hash TEXT NOT NULL,
+      finding_count INTEGER NOT NULL DEFAULT 0,
+      critical_count INTEGER NOT NULL DEFAULT 0,
+      high_count INTEGER NOT NULL DEFAULT 0,
+      medium_count INTEGER NOT NULL DEFAULT 0,
+      low_count INTEGER NOT NULL DEFAULT 0,
+      info_count INTEGER NOT NULL DEFAULT 0,
+      evidence_count INTEGER NOT NULL DEFAULT 0,
+      retest_count INTEGER NOT NULL DEFAULT 0,
+      include_evidence_images INTEGER NOT NULL DEFAULT 1 CHECK (include_evidence_images IN (0, 1)),
+      include_retests INTEGER NOT NULL DEFAULT 1 CHECK (include_retests IN (0, 1)),
+      include_methodology INTEGER NOT NULL DEFAULT 1 CHECK (include_methodology IN (0, 1)),
+      executive_note TEXT NOT NULL DEFAULT '',
+      created_at TEXT NOT NULL,
+      FOREIGN KEY (assessment_id) REFERENCES assessments(id) ON DELETE SET NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_reports_owner_created ON generated_reports(owner_id, created_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_reports_assessment_ref ON generated_reports(owner_id, assessment_ref, version_number DESC);
+    CREATE INDEX IF NOT EXISTS idx_reports_format ON generated_reports(owner_id, format);
   `);
 
   const logActivityStmt = db.prepare(`
@@ -1935,6 +2011,9 @@ export function createStore(dbPath = getDbPath()) {
       const retestCount = Number(
         db.prepare('SELECT COUNT(*) AS cnt FROM retests WHERE owner_id = ?').get(LOCAL_OWNER_ID).cnt
       );
+      const reportCount = Number(
+        db.prepare('SELECT COUNT(*) AS cnt FROM generated_reports WHERE owner_id = ?').get(LOCAL_OWNER_ID).cnt
+      );
 
       return {
         totals: {
@@ -1953,6 +2032,7 @@ export function createStore(dbPath = getDbPath()) {
           verifiedFixed: statusDistribution['Verified Fixed'],
           evidenceCount,
           retestCount,
+          reportCount,
         },
         assessmentStatusDistribution: assessmentByStatus,
         severityDistribution,
@@ -1964,6 +2044,197 @@ export function createStore(dbPath = getDbPath()) {
       };
     } catch (err) {
       throw wrapDbError(err, 'Failed to compute dashboard metrics');
+    }
+  }
+
+  // --- Generated Reports CRUD (Phase 5) ---
+  function listReports({ search = '', assessmentId = '', format = '', sort = 'newest' } = {}) {
+    try {
+      const clauses = ['r.owner_id = ?'];
+      const params = [LOCAL_OWNER_ID];
+
+      if (assessmentId) {
+        clauses.push('(r.assessment_id = ? OR r.assessment_ref = ?)');
+        params.push(assessmentId, assessmentId);
+      }
+      if (format && REPORT_FORMATS.includes(format)) {
+        clauses.push('r.format = ?');
+        params.push(format);
+      }
+
+      const trimmed = String(search || '').trim();
+      if (trimmed) {
+        const pattern = escapeLikePattern(trimmed);
+        clauses.push(
+          "(r.id LIKE ? ESCAPE '\\' OR r.title LIKE ? ESCAPE '\\' OR r.assessment_ref LIKE ? ESCAPE '\\' OR r.assessment_name_snapshot LIKE ? ESCAPE '\\' OR r.prepared_by LIKE ? ESCAPE '\\' OR r.version_label LIKE ? ESCAPE '\\')"
+        );
+        params.push(pattern, pattern, pattern, pattern, pattern, pattern);
+      }
+
+      let orderBy = 'r.created_at DESC, r.version_number DESC';
+      if (sort === 'oldest') orderBy = 'r.created_at ASC, r.version_number ASC';
+      else if (sort === 'version') orderBy = 'r.assessment_ref ASC, r.version_number DESC';
+      else if (sort === 'title') orderBy = 'LOWER(r.title) ASC, r.created_at DESC';
+
+      const rows = db
+        .prepare(`
+          SELECT r.*,
+            CASE WHEN a.id IS NOT NULL THEN 1 ELSE 0 END AS assessment_exists
+          FROM generated_reports r
+          LEFT JOIN assessments a ON a.id = r.assessment_id
+          WHERE ${clauses.join(' AND ')}
+          ORDER BY ${orderBy}
+        `)
+        .all(...params);
+
+      return rows.map(toReportDto);
+    } catch (err) {
+      throw wrapDbError(err, 'Failed to list generated reports');
+    }
+  }
+
+  function getReportById(id) {
+    try {
+      const row = db
+        .prepare(`
+          SELECT r.*,
+            CASE WHEN a.id IS NOT NULL THEN 1 ELSE 0 END AS assessment_exists
+          FROM generated_reports r
+          LEFT JOIN assessments a ON a.id = r.assessment_id
+          WHERE r.id = ? AND r.owner_id = ?
+        `)
+        .get(id, LOCAL_OWNER_ID);
+      return toReportDto(row);
+    } catch (err) {
+      throw wrapDbError(err, 'Failed to load generated report');
+    }
+  }
+
+  function getNextReportVersion(assessmentRef) {
+    try {
+      const row = db
+        .prepare(
+          'SELECT COALESCE(MAX(version_number), 0) AS max_ver FROM generated_reports WHERE owner_id = ? AND assessment_ref = ?'
+        )
+        .get(LOCAL_OWNER_ID, assessmentRef);
+      const nextNum = Number(row?.max_ver || 0) + 1;
+      return {
+        versionNumber: nextNum,
+        versionLabel: `v${nextNum}.0`,
+      };
+    } catch (err) {
+      throw wrapDbError(err, 'Failed to determine next report version');
+    }
+  }
+
+  function createReportRecord(data) {
+    db.exec('BEGIN TRANSACTION;');
+    try {
+      const id = generateId('RPT');
+      const ts = nowIso();
+      const versionNumber = Number(data.versionNumber);
+      const versionLabel = data.versionLabel || `v${versionNumber}.0`;
+
+      db.prepare(`
+        INSERT INTO generated_reports (
+          id, owner_id, assessment_id, assessment_ref, assessment_name_snapshot,
+          title, version_number, version_label, format, classification_label,
+          prepared_by, storage_filename, file_size, sha256_hash,
+          finding_count, critical_count, high_count, medium_count, low_count, info_count,
+          evidence_count, retest_count, include_evidence_images, include_retests,
+          include_methodology, executive_note, created_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `).run(
+        id,
+        LOCAL_OWNER_ID,
+        data.assessmentId,
+        data.assessmentRef,
+        data.assessmentName,
+        data.title,
+        versionNumber,
+        versionLabel,
+        data.format,
+        data.classificationLabel,
+        data.preparedBy || 'Not recorded',
+        data.storageFilename,
+        data.fileSize,
+        data.sha256Hash,
+        data.summary.findings,
+        data.summary.critical,
+        data.summary.high,
+        data.summary.medium,
+        data.summary.low,
+        data.summary.informational,
+        data.summary.evidence,
+        data.summary.retests,
+        data.includeEvidenceImages ? 1 : 0,
+        data.includeRetests ? 1 : 0,
+        data.includeMethodology ? 1 : 0,
+        data.executiveNote || '',
+        ts
+      );
+
+      recordActivity(
+        'report',
+        id,
+        'generated',
+        `Generated ${data.format.toUpperCase()} report "${data.title}" (${versionLabel}) for ${data.assessmentRef}.`,
+        ts
+      );
+      db.exec('COMMIT;');
+      return getReportById(id);
+    } catch (err) {
+      db.exec('ROLLBACK;');
+      throw wrapDbError(err, 'Failed to save generated report metadata');
+    }
+  }
+
+  function deleteReportRecord(id) {
+    const existing = getReportById(id);
+    if (!existing) {
+      throw new AppError(404, 'REPORT_NOT_FOUND', 'Generated report not found');
+    }
+    db.exec('BEGIN TRANSACTION;');
+    try {
+      db.prepare('DELETE FROM generated_reports WHERE id = ? AND owner_id = ?').run(
+        id,
+        LOCAL_OWNER_ID
+      );
+      recordActivity(
+        'report',
+        id,
+        'deleted',
+        `Deleted generated ${existing.format.toUpperCase()} report "${existing.title}" (${existing.versionLabel}).`
+      );
+      db.exec('COMMIT;');
+      return existing;
+    } catch (err) {
+      db.exec('ROLLBACK;');
+      throw wrapDbError(err, 'Failed to delete generated report record');
+    }
+  }
+
+  function getReportStats() {
+    try {
+      const totalsRow = db
+        .prepare(`
+          SELECT
+            COUNT(*) AS total_reports,
+            SUM(CASE WHEN format = 'pdf' THEN 1 ELSE 0 END) AS pdf_count,
+            SUM(CASE WHEN format = 'html' THEN 1 ELSE 0 END) AS html_count,
+            COUNT(DISTINCT assessment_ref) AS assessments_covered
+          FROM generated_reports
+          WHERE owner_id = ?
+        `)
+        .get(LOCAL_OWNER_ID);
+      return {
+        totalReports: Number(totalsRow?.total_reports || 0),
+        pdfReports: Number(totalsRow?.pdf_count || 0),
+        htmlReports: Number(totalsRow?.html_count || 0),
+        assessmentsCovered: Number(totalsRow?.assessments_covered || 0),
+      };
+    } catch (err) {
+      throw wrapDbError(err, 'Failed to compute report statistics');
     }
   }
 
@@ -1998,6 +2269,12 @@ export function createStore(dbPath = getDbPath()) {
     updateRetest,
     getRetestDashboardStats,
     getDashboardStats,
+    listReports,
+    getReportById,
+    getNextReportVersion,
+    createReportRecord,
+    deleteReportRecord,
+    getReportStats,
     close,
   };
 }

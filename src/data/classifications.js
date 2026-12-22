@@ -41,6 +41,15 @@ export const RETEST_RESULTS = Object.freeze([
   'Inconclusive',
 ]);
 
+export const REPORT_FORMATS = Object.freeze(['pdf', 'html']);
+
+export const REPORT_CLASSIFICATIONS = Object.freeze([
+  'Confidential — Internal Assessment',
+  'Restricted — Authorized Testing Lab',
+  'Internal — Draft Review',
+  'Educational — Local Lab Archive',
+]);
+
 export const SEVERITIES = Object.freeze([
   'Critical',
   'High',
@@ -116,6 +125,8 @@ export function getReferenceCatalog() {
     allowedFindingTransitions: ALLOWED_FINDING_TRANSITIONS,
     evidenceCategories: EVIDENCE_CATEGORIES,
     retestResults: RETEST_RESULTS,
+    reportFormats: REPORT_FORMATS,
+    reportClassifications: REPORT_CLASSIFICATIONS,
     severities: SEVERITIES,
     confidenceLevels: CONFIDENCE_LEVELS,
     confirmationStates: CONFIRMATION_STATES,

@@ -1,6 +1,6 @@
 import express from 'express';
 import path from 'node:path';
-import { getVaultDir, PUBLIC_DIR } from './config/paths.js';
+import { getGeneratedReportsDir, getVaultDir, PUBLIC_DIR } from './config/paths.js';
 import { errorHandler, notFoundApiHandler } from './middleware/errorHandler.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
 import { createAssessmentsRouter } from './routes/assessments.js';
@@ -11,6 +11,7 @@ import { createEvidenceVaultRouter } from './routes/evidenceVault.js';
 import { createFindingsRouter } from './routes/findings.js';
 import { overviewRouter } from './routes/overview.js';
 import { reportRouter } from './routes/report.js';
+import { createReportsRouter } from './routes/reports.js';
 import { createRetestsRouter } from './routes/retests.js';
 import { sqlDemoRouter } from './routes/sqlDemo.js';
 import { createStore } from './services/store.js';
@@ -18,12 +19,14 @@ import { createStore } from './services/store.js';
 export function createApp(options = {}) {
   const store = options.store || createStore(options.dbPath);
   const vaultDir = options.vaultDir || getVaultDir();
+  const reportsDir = options.reportsDir || getGeneratedReportsDir();
 
   const app = express();
   app.disable('x-powered-by');
   app.set('trust proxy', 1);
   app.locals.store = store;
   app.locals.vaultDir = vaultDir;
+  app.locals.reportsDir = reportsDir;
 
   app.use(securityHeaders);
 
@@ -36,6 +39,7 @@ export function createApp(options = {}) {
   app.use(createFindingsRouter(store));
   app.use(createEvidenceVaultRouter(store, vaultDir));
   app.use(createRetestsRouter(store));
+  app.use(createReportsRouter(store, vaultDir, reportsDir));
   app.use(cvssRouter);
 
   // Preserved Phase 1 & legacy endpoints

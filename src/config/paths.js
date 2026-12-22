@@ -20,6 +20,8 @@ export const ORIGINAL_SQL_DEMO_PATH = path.join(SCRIPTS_DIR, ORIGINAL_SQL_DEMO_F
 
 export const MAX_SQL_DEMO_INPUT_LENGTH = 200;
 export const MAX_EVIDENCE_FILE_BYTES = 5 * 1024 * 1024; // 5 MB strict cap
+export const MAX_REPORT_IMAGE_BYTES = 2 * 1024 * 1024; // 2 MB per embedded image cap
+export const GENERATED_REPORTS_DIR = path.join(DATA_DIR, 'generated-reports');
 
 export function getDbPath() {
   if (process.env.SENTINELX_DB_PATH) {
@@ -33,4 +35,11 @@ export function getVaultDir() {
     return path.resolve(process.env.SENTINELX_VAULT_DIR);
   }
   return path.join(DATA_DIR, 'vault');
+}
+
+export function getGeneratedReportsDir() {
+  if (process.env.SENTINELX_GENERATED_REPORTS_DIR) {
+    return path.resolve(process.env.SENTINELX_GENERATED_REPORTS_DIR);
+  }
+  return GENERATED_REPORTS_DIR;
 }
