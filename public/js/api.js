@@ -170,10 +170,24 @@ export function verifyEvidenceIntegrity(id) {
   return requestJson(`/api/v1/evidence/${encodeURIComponent(id)}/verify`);
 }
 
-export async function fetchEvidenceTextPreview(url) {
-  const res = await fetch(url, { headers: { Accept: 'text/plain, application/json' } });
-  if (!res.ok) throw new Error(`Preview failed (HTTP ${res.status})`);
-  return res.text();
+export async function fetchEvidenceTextPreview(url, timeoutMs = 15000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      headers: { Accept: 'text/plain, application/json' },
+      signal: controller.signal,
+    });
+    if (!res.ok) throw new Error(`Preview failed (HTTP ${res.status})`);
+    return await res.text();
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Preview timed out. Please retry.');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 // Phase 3 — Retesting Center

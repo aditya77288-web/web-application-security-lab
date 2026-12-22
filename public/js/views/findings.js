@@ -124,9 +124,18 @@ export function openFindingFormModal({
     finding?.confirmationState || 'Provisional'
   );
 
+  const allowedEditStatuses = isEdit
+    ? [
+        finding.status,
+        ...(reference?.allowedFindingTransitions?.[finding.status] || []).filter(
+          (st) => st !== 'Verified Fixed'
+        ),
+      ]
+    : (reference?.findingStatuses || ['Open']).filter((st) => st !== 'Verified Fixed');
+
   const statusSelect = makeSelect(
     'fnd-status',
-    reference?.findingStatuses || ['Open'],
+    allowedEditStatuses,
     finding?.status || 'Open'
   );
 

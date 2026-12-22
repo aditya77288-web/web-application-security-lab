@@ -189,6 +189,9 @@ function wrapDbError(err, fallbackMessage = 'Database operation failed') {
   }
   const msg = String(err?.message || '');
   if (msg.includes('UNIQUE constraint failed')) {
+    if (msg.includes('sha256_hash')) {
+      return new AppError(409, 'DUPLICATE_EVIDENCE', 'Duplicate evidence detected with an identical SHA-256 hash');
+    }
     return new AppError(409, 'DUPLICATE_RECORD', 'A record with this identifier already exists');
   }
   if (msg.includes('FOREIGN KEY constraint failed')) {
@@ -728,6 +731,25 @@ export function createStore(dbPath = getDbPath()) {
       testerNotes: updates.testerNotes ?? existing.testerNotes,
       limitations: updates.limitations ?? existing.limitations,
     };
+
+    if (
+      merged.authorizationConfirmed === false &&
+      ['Planned', 'In Progress'].includes(merged.status)
+    ) {
+      throw new AppError(
+        400,
+        'AUTHORIZATION_REQUIRED',
+        'Active or planned assessments require explicit authorization confirmation.'
+      );
+    }
+
+    if (merged.startDate && merged.completionDate && merged.completionDate < merged.startDate) {
+      throw new AppError(
+        400,
+        'INVALID_DATE_RANGE',
+        'Completion date cannot be earlier than start date'
+      );
+    }
 
     try {
       const ts = nowIso();
@@ -1453,6 +1475,21 @@ export function createStore(dbPath = getDbPath()) {
       );
     }
 
+    const refRetestCount = Number(
+      db
+        .prepare(
+          'SELECT COUNT(*) AS cnt FROM retests WHERE owner_id = ? AND (before_evidence_id = ? OR after_evidence_id = ?)'
+        )
+        .get(LOCAL_OWNER_ID, id, id).cnt
+    );
+    if (refRetestCount > 0) {
+      throw new AppError(
+        409,
+        'EVIDENCE_IN_USE',
+        `Cannot delete evidence linked to ${refRetestCount} retest record(s) to preserve audit integrity.`
+      );
+    }
+
     try {
       db.prepare('DELETE FROM evidence WHERE id = ? AND owner_id = ?').run(id, LOCAL_OWNER_ID);
       recordActivity('evidence', id, 'deleted', `Deleted uploaded evidence "${existing.title}".`);
@@ -1544,6 +1581,13 @@ export function createStore(dbPath = getDbPath()) {
           400,
           'EVIDENCE_REQUIRED',
           'After-test evidence is required before recording a Successfully Remediated outcome.'
+        );
+      }
+      if (beforeId && beforeId === afterId) {
+        throw new AppError(
+          400,
+          'DUPLICATE_EVIDENCE_COMPARISON',
+          'After-test evidence must be distinct from before-test evidence when recording Successfully Remediated.'
         );
       }
       if (!verificationDetails || verificationDetails.trim().length < 10) {
@@ -1686,6 +1730,17 @@ export function createStore(dbPath = getDbPath()) {
       finalOutcome: updates.finalOutcome ?? existing.finalOutcome,
     };
 
+    if (
+      existing.appliedStatus === 'Verified Fixed' &&
+      (merged.retestResult !== 'Successfully Remediated' || !merged.afterEvidenceId)
+    ) {
+      throw new AppError(
+        409,
+        'LOCKED_VERIFIED_RETEST',
+        'A retest that transitioned a finding to Verified Fixed cannot be downgraded or stripped of after-test evidence. Create a new retest and reopen the finding instead.'
+      );
+    }
+
     validateRetestEvidence(
       merged.beforeEvidenceId,
       merged.afterEvidenceId,
@@ -1720,6 +1775,14 @@ export function createStore(dbPath = getDbPath()) {
         id,
         LOCAL_OWNER_ID
       );
+      if (merged.afterEvidenceId && merged.afterEvidenceId !== existing.afterEvidenceId) {
+        db.prepare('UPDATE evidence SET retest_id = ?, updated_at = ? WHERE id = ? AND owner_id = ?').run(
+          id,
+          ts,
+          merged.afterEvidenceId,
+          LOCAL_OWNER_ID
+        );
+      }
       recordActivity('retest', id, 'updated', `Updated retest ${id} (${merged.retestResult}).`, ts);
       return getRetestById(id);
     } catch (err) {

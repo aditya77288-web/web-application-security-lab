@@ -119,9 +119,14 @@ export function renderEvidenceView(container, evidenceItems, openLightbox) {
   ]) {
     const btn = el('button', `seg-btn${key === 'all' ? ' is-active' : ''}`, label);
     btn.type = 'button';
+    btn.setAttribute('aria-pressed', String(key === 'all'));
     btn.addEventListener('click', () => {
       activeFilter = key;
-      filters.querySelectorAll('.seg-btn').forEach((b) => b.classList.toggle('is-active', b === btn));
+      filters.querySelectorAll('.seg-btn').forEach((b) => {
+        const isCurrent = b === btn;
+        b.classList.toggle('is-active', isCurrent);
+        b.setAttribute('aria-pressed', String(isCurrent));
+      });
       drawCards();
     });
     filters.append(btn);

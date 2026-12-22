@@ -165,6 +165,10 @@ export function openEvidenceUploadModal({ assessments, findings, retests, refere
       errorLine.textContent = 'Select a supported evidence file before uploading.';
       return;
     }
+    if (picked.size === 0) {
+      errorLine.textContent = 'Empty files cannot be uploaded to the Evidence Vault.';
+      return;
+    }
     if (picked.size > 5 * 1024 * 1024) {
       errorLine.textContent = 'File exceeds the strict 5 MB maximum upload limit.';
       return;
@@ -274,7 +278,9 @@ function openEvidenceEditModal(item, { assessments, findings, retests, reference
 
   const saveBtn = el('button', 'btn btn-luminous btn-sm', 'Save Metadata');
   saveBtn.type = 'button';
-  saveBtn.addEventListener('click', async () => {
+
+  const handleSave = async (event) => {
+    event?.preventDefault();
     errorLine.textContent = '';
     if (!titleInput.value.trim()) {
       errorLine.textContent = 'Evidence title cannot be empty.';
@@ -300,7 +306,10 @@ function openEvidenceEditModal(item, { assessments, findings, retests, reference
       saveBtn.disabled = false;
       saveBtn.textContent = 'Save Metadata';
     }
-  });
+  };
+
+  form.addEventListener('submit', handleSave);
+  saveBtn.addEventListener('click', handleSave);
 
   openModal({
     title: `Edit Evidence Metadata · ${item.id}`,

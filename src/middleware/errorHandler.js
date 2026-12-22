@@ -33,7 +33,7 @@ export function errorHandler(err, req, res, next) {
 
   console.error('Unhandled request error:', err?.message || err);
 
-  if (req.path.startsWith('/api/')) {
+  if (req.path === '/api' || req.path.startsWith('/api/')) {
     return res.status(500).json({
       error: 'Internal server error',
       code: 'INTERNAL_ERROR',

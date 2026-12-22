@@ -169,9 +169,19 @@ export function openCreateRetestModal({ findings, evidenceItems, reference, pref
       targetStatus: targetStatusSelect.value || undefined,
     };
 
-    if (payload.retestResult === 'Successfully Remediated' && !payload.afterEvidenceId) {
-      errorLine.textContent = 'After-test evidence is required to record Successfully Remediated.';
-      return;
+    if (payload.retestResult === 'Successfully Remediated') {
+      if (!payload.afterEvidenceId) {
+        errorLine.textContent = 'After-test evidence is required to record Successfully Remediated.';
+        return;
+      }
+      if (payload.beforeEvidenceId && payload.beforeEvidenceId === payload.afterEvidenceId) {
+        errorLine.textContent = 'After-test evidence must be distinct from before-test evidence.';
+        return;
+      }
+      if (payload.verificationDetails.length < 10) {
+        errorLine.textContent = 'Provide at least 10 characters of verification details.';
+        return;
+      }
     }
 
     saveBtn.disabled = true;
@@ -313,8 +323,10 @@ export async function openRetestDetailModal(id, { reference, onRefresh }) {
       transSection.append(el('h4', '', `Transition Finding Status (${currentStatus} → ...)`));
       const row = el('div', 'toolbar-row');
       const statusSel = makeSelect('rt-tr-status', allowedNext, allowedNext[0]);
+      statusSel.setAttribute('aria-label', 'Target finding status');
       const notesIn = el('input', 'field-input');
       notesIn.type = 'text';
+      notesIn.setAttribute('aria-label', 'Verification note');
       notesIn.placeholder = 'Verification note recorded in immutable lifecycle log...';
       const applyBtn = el('button', 'btn btn-luminous btn-sm', 'Apply Transition');
       applyBtn.type = 'button';

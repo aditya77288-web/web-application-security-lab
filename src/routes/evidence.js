@@ -21,6 +21,7 @@ evidenceRouter.get('/evidence/:filename', async (req, res, next) => {
         code: 'EVIDENCE_NOT_FOUND',
       });
     }
+    res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
     return res.sendFile(filePath, (sendErr) => {
       if (sendErr) next(sendErr);
     });

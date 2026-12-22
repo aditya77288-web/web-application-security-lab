@@ -7,12 +7,12 @@
   "scripts": {
     "dev": "node server.js",
     "start": "node server.js",
-    "build": "node -e \"console.log('SentinelX Phase 1 assets ready')\"",
+    "build": "node -e \"const fs=require('fs'),req=['server.js','src/app.js','src/services/store.js','public/index.html','public/js/app.js','public/styles/tokens.css','public/styles/layout.css','public/styles/components.css','scripts/secure_sql_demo.py','reports/OWASP_Juice_Shop_Web_Application_Security_Assessment_Report_UPDATED.docx'];const missing=req.filter(p=>!fs.existsSync(p));if(missing.length){console.error('Missing required files:',missing);process.exit(1);}console.log('SentinelX build check passed:',req.length,'required files verified');\"",
     "lint": "node -e \"const fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');const walk=d=>fs.existsSync(d)?fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)):e.name.endsWith('.js')?[path.join(d,e.name)]:[]):[];const files=['server.js',...walk('src'),...walk('public/js'),...walk('tests')];for(const f of files)execFileSync(process.execPath,['--check',f],{stdio:'inherit'});console.log('Checked',files.length,'JS files');\"",
     "test": "node --test tests/*.test.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.13.0"
   },
   "dependencies": {
     "express": "^4.21.2"

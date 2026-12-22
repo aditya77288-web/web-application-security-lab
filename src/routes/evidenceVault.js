@@ -130,6 +130,10 @@ export function createEvidenceVaultRouter(store, vaultDir) {
       if (!filePath) {
         return next(new AppError(403, 'INVALID_STORAGE_PATH', 'Refused unsafe storage path'));
       }
+      const stats = await fs.lstat(filePath);
+      if (stats.isSymbolicLink() || !stats.isFile()) {
+        return next(new AppError(403, 'INVALID_STORAGE_PATH', 'Refused symlink or non-regular file'));
+      }
       const { sha256, sizeBytes } = await computeFileSha256(filePath);
       return res.json({
         id: item.id,
@@ -157,6 +161,10 @@ export function createEvidenceVaultRouter(store, vaultDir) {
       const filePath = resolveSafeStoragePath(item, vaultDir);
       if (!filePath) {
         return next(new AppError(403, 'INVALID_STORAGE_PATH', 'Refused unsafe storage path'));
+      }
+      const stats = await fs.lstat(filePath);
+      if (stats.isSymbolicLink() || !stats.isFile()) {
+        return next(new AppError(403, 'INVALID_STORAGE_PATH', 'Refused symlink or non-regular file'));
       }
 
       const bytes = await fs.readFile(filePath);

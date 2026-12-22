@@ -27,7 +27,7 @@ export function createApp(options = {}) {
 
   app.use(securityHeaders);
 
-  // Mount multipart Evidence Vault upload route BEFORE express.json so raw streams stay intact
+  // express.json only parses JSON Content-Types; multipart/form-data upload streams remain untouched
   app.use(express.json({ limit: '64kb', strict: true }));
 
   // Phase 2 & Phase 3 v1 management APIs

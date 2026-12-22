@@ -182,9 +182,9 @@ export function openAssessmentFormModal({
       errorLine.textContent = 'Assessment name, target name, and target URL are required.';
       return;
     }
-    if (!isEdit && !payload.authorizationConfirmed) {
+    if (!payload.authorizationConfirmed && (!isEdit || ['Planned', 'In Progress'].includes(payload.status))) {
       errorLine.textContent =
-        'Explicit authorization confirmation is required before registering a target.';
+        'Explicit authorization confirmation is required for planned or active assessments.';
       return;
     }
 
