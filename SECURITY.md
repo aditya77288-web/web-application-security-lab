@@ -33,7 +33,7 @@ Implemented in `src/middleware/validate.js`:
 - All runtime database access in `src/services/store.js` uses **`node:sqlite` (`DatabaseSync`) prepared statements with parameterized placeholders (`?`)**. User input is never interpolated into SQL strings.
 - `LIKE` search terms escape SQL wildcard characters (`\`, `%`, `_`) via `escapeLikePattern()`.
 - Dynamic sort clauses map user keys through explicit, frozen allowlists rather than interpolating column names or directions.
-- The educational **SQL Injection Lab** (`src/services/sqlDemoService.js`) simulates concatenation safely without executing concatenated SQL against the application's SQLite database. The preserved `scripts/secure_sql_demo.py` uses parameterized `sqlite3` queries against an isolated demo database.
+- The educational **SQL Injection Lab** (`src/services/sqlDemoService.js`) uses a safe **JavaScript regex/array simulation** across demo users (`alice`, `bob`, `charlie`) — it executes **no** SQL or shell commands. By contrast, the preserved `scripts/secure_sql_demo.py` executes real parameterized `sqlite3` queries against an isolated in-memory SQLite database (`:memory:`).
 
 ---
 
@@ -57,7 +57,7 @@ Implemented in `src/middleware/validate.js`:
   - Emits zero `<script>` tags and loads zero external CDNs or fonts.
 - **Sandboxed previews**:
   - Uploaded evidence previews (`/api/v1/evidence/:id/file`) and HTML report previews (`/api/v1/reports/preview`, `/api/v1/reports/:id/preview`) serve a strict sandbox CSP (`default-src 'none'; … script-src 'none'; sandbox`).
-  - The Reports UI displays HTML previews inside `<iframe sandbox="" srcdoc="...">` with all capabilities disabled.
+  - The Reports UI displays HTML previews inside `<iframe sandbox="" src="...">` (all capabilities disabled), loading `/api/v1/reports/preview` or `/api/v1/reports/:id/preview` so the response's dedicated `HTML_PREVIEW_CSP` header applies safely without loosening the main app CSP. *(An unused `srcdoc` fallback branch remains in `public/js/views/reports.js` helper signature.)*
 
 ---
 
@@ -147,7 +147,7 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 4. **No antivirus/malware scanning engine**: Upload controls rely on strict allowlisting, magic-byte validation, dangerous-pattern checks, isolation, and sandboxed serving rather than external AV signatures.
 5. **Single-process SQLite**: `node:sqlite` (`DatabaseSync`) emits an `ExperimentalWarning` on Node.js 22.x and is not designed for concurrent multi-node horizontal scaling.
 6. **No independent security audit**: Controls are verified by automated unit/integration tests and code inspection only — not by third-party penetration testing or formal certification.
-7. **Automated visual/browser security testing postponed**: Headless browser automation (Playwright) has not been executed in this environment.
+7. **Manual assistive-technology & CI visual testing pending**: Real headless Chromium QA (`docs/BROWSER_QA_REPORT.md`) and 15 verified portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) have been completed locally. Manual screen-reader testing (NVDA/VoiceOver) and CI-integrated Playwright regression checks have not yet been executed.
 
 ---
 

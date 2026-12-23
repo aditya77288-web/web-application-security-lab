@@ -37,7 +37,7 @@
 ## Security Engineering Decisions
 
 - **Minimal runtime dependencies (`express`, `pdfkit`)**: Reduced supply-chain attack surface and relied on built-in Node.js modules for SQLite, cryptography, zlib validation, HTTP tests, and syntax linting.
-- **Zero `innerHTML` in the client UI**: Every view renders strictly through `createElement` and `textContent`, reinforced by a restrictive CSP and `<iframe sandbox="" srcdoc="...">` for HTML report previews.
+- **Zero `innerHTML` in the client UI**: Every view renders strictly through `createElement` and `textContent`, reinforced by a restrictive CSP and `<iframe sandbox="" src="...">` previews backed by a dedicated preview-route `HTML_PREVIEW_CSP` header.
 - **Fail-closed validation & safe error handling**: Every endpoint validates types, bounds, enums, URL schemes, and calendar dates; malformed JSON and unexpected errors return safe `{ error, code }` JSON without leaking stack traces or filesystem paths.
 - **Honest security boundaries**: Rather than building fragile custom authentication, SentinelX explicitly restricts itself to local single-user operation and documents why public exposure is unsafe without external auth, RBAC, TLS, and rate limiting.
 

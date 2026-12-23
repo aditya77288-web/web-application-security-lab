@@ -41,7 +41,7 @@ SentinelX adopts a four-layer local architecture (detailed in [`docs/ARCHITECTUR
 
 - **Presentation Layer (`public/`)**: Framework-free HTML, CSS custom properties (Fluid Glass dark/light themes), and vanilla ES modules communicating with JSON and multipart REST APIs.
 - **HTTP & Middleware Layer (`server.js`, `src/app.js`, `src/middleware/`)**: Express 4 server enforcing security headers, restrictive CSP, JSON body size caps (`64kb`), streaming multipart parsing, input validation, and safe error serialization.
-- **Domain Service Layer (`src/services/`)**: Modular services encapsulating SQLite persistence, CVSS v3.1 math, file vault validation, report data snapshotting, HTML/PDF rendering, and isolated SQL injection demonstrations.
+- **Domain Service Layer (`src/services/`)**: Modular services encapsulating SQLite persistence, CVSS v3.1 math, file vault validation, report data snapshotting, HTML/PDF rendering, and the safe JavaScript regex/array SQL injection simulation (separate from the real `sqlite3 :memory:` Python script `scripts/secure_sql_demo.py`).
 - **Persistence Layer (`data/` + preserved lab folders)**: Runtime SQLite database in WAL mode with foreign keys enabled, isolated `0o600` UUID evidence vault, isolated `0o600` UUID generated reports directory, and read-only preserved original assets.
 
 ## 6. Key Design Decisions
@@ -97,7 +97,7 @@ Verification combines automated integration/security testing with static checks 
 - **Narrow original target scope**: Historical OWASP Juice Shop testing covered a single search endpoint and two basic XSS checks — it is not a full web application penetration test.
 - **Experimental SQLite binding**: Built-in `node:sqlite` emits an experimental runtime warning in Node.js 22.x.
 - **PDF image support**: Inline PDF embedding supports verified PNG and JPEG images up to 2 MB; WebP evidence is listed by metadata and SHA-256 hash.
-- **No automated browser verification executed**: Headless browser rendering (Playwright) and manual screenshot capture remain pending; UI behavior has been verified via static checks and HTTP requests only.
+- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) and 15 verified portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) have been completed locally; manual screen-reader verification and CI-integrated visual regression checks have not yet been performed.
 - **No dynamic DOCX generation**: Only the preserved original `.docx` report is downloadable in Word format.
 
 ## 12. Future Research & Engineering Directions
@@ -105,7 +105,7 @@ Verification combines automated integration/security testing with static checks 
 1. **Identity & multi-user access control**: Adding proper session-based authentication, RBAC (e.g., tester, reviewer, read-only stakeholder), CSRF protection, and audit actor attribution.
 2. **External scanner ingestion**: Safely importing normalized SARIF / OWASP ZAP / Burp Suite findings with provenance tagging while preserving provisional-vs-confirmed workflows.
 3. **Database portability**: Migrating the repository interface to PostgreSQL for concurrent multi-user deployments while keeping SQLite as the zero-config local profile.
-4. **Automated browser & accessibility verification**: Adding end-to-end Playwright testing, WCAG contrast verification across dark/light themes, and automated PDF visual regression checks.
+4. **CI-integrated browser & accessibility verification**: Integrating Playwright end-to-end/visual regression checks into CI, conducting manual screen-reader testing (NVDA/VoiceOver), and verifying WCAG contrast formally across dark/light themes.
 5. **Malware & sandbox scanning**: Integrating optional isolated AV scanning (e.g., ClamAV) for evidence uploads in collaborative deployments.
 6. **Digital signing of exported reports**: Supporting detached cryptographic signatures (e.g., Ed25519 / Sigstore-style attestation) to complement SHA-256 integrity checks.
 

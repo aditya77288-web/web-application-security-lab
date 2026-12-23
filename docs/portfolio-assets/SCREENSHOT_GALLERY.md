@@ -120,7 +120,7 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 
 - **File:** `screenshots/10-sql-injection-comparison.png` (`1440×1891`, full page, Dark theme)
 - **Technical Description:** Side-by-side comparison studio contrasting string-concatenated SQL against parameterized prepared statements (`?` placeholders). Shows the interactive test lookup (`bob`) above the full baseline script output (`"alice"` normal query and `"' OR '1'='1' --"` logic-manipulation demonstration) plus the read-only link to `scripts/secure_sql_demo.py`.
-- **Note:** Executes strictly against an isolated in-memory/demo table (`alice`, `bob`, `charlie`) — it is **not** connected to OWASP Juice Shop or `data/sentinelx.db` assessment records.
+- **Note:** The web SQL Lab (`POST /api/sql-demo`, `src/services/sqlDemoService.js`) is a **safe JavaScript regex/array simulation** over `alice`, `bob`, and `charlie` — it executes **no** SQL, SQLite, or shell commands, and is **not** connected to OWASP Juice Shop or `data/sentinelx.db`. Real in-memory SQLite execution (`sqlite3 :memory:`) occurs only when running the preserved standalone Python script `scripts/secure_sql_demo.py`.
 - **Cybersecurity Capability Demonstrated:** Practical understanding of SQL injection root causes and defensive remediation via parameterized queries.
 
 ---

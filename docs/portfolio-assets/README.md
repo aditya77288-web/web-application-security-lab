@@ -21,7 +21,7 @@ All **15 portfolio screenshots** below are stored in `docs/portfolio-assets/scre
 | 07 | `screenshots/07-reports-dashboard.png` | Reporting | Reports Dashboard, filters, empty history, and protected original `.docx` card | Dark | `1440×975` | Full page |
 | 08 | `screenshots/08-report-preview.png` | Reporting | Sandboxed HTML Report Live Preview (`iframe[sandbox=""]`) cover page | Dark shell / Print report | `1440×900` | Viewport |
 | 09 | `screenshots/09-cvss-calculator.png` | Security Testing | FIRST CVSS v3.1 Calculator showing built-in `9.8` reference preset (unassigned) | Dark | `1440×1391` | Full page |
-| 10 | `screenshots/10-sql-injection-comparison.png` | Security Testing | Isolated SQL Injection Prevention Lab (`bob` + baseline `alice` / `' OR '1'='1' --`) | Dark | `1440×1891` | Full page |
+| 10 | `screenshots/10-sql-injection-comparison.png` | Security Testing | SQL Lab JS regex/array simulation (`bob` + baseline `alice` / `' OR '1'='1' --`) | Dark | `1440×1891` | Full page |
 | 11 | `screenshots/11-security-architecture.png` | Application Overview | Authentic `docs/architecture-diagram.svg` rendered on matching dark canvas | Dark | `1280×790` | SVG render |
 | 12 | `screenshots/12-dark-theme.png` | Application Overview | Above-the-fold Dashboard in **Dark theme** (paired for theme comparison) | Dark | `1440×900` | Viewport |
 | 13 | `screenshots/13-light-theme.png` | Application Overview | Above-the-fold Dashboard in **Light theme** (paired for theme comparison) | Light | `1440×900` | Viewport |
@@ -36,5 +36,5 @@ All **15 portfolio screenshots** below are stored in `docs/portfolio-assets/scre
 - Mouse cursor was parked at `(0, 0)`, focus was blurred, reduced motion was enabled, and toast regions were cleared before capturing so frames show clean neutral states.
 - `14-tablet-responsive.png` and `15-mobile-responsive.png` use viewport captures (`fullPage: false`) so the `position: fixed` bottom dock renders cleanly pinned to the viewport bottom.
 - `09-cvss-calculator.png` demonstrates the calculator using its built-in `SQLi / RCE example (9.8)` reference preset; neither `F-01` nor `T-02` has an assigned CVSS score.
-- `10-sql-injection-comparison.png` runs solely against an isolated demo SQLite table mirroring `scripts/secure_sql_demo.py`, not OWASP Juice Shop or `data/sentinelx.db`.
+- `10-sql-injection-comparison.png` captures SentinelX's **safe JavaScript regex/array simulation** (`src/services/sqlDemoService.js`) across demo users (`alice`, `bob`, `charlie`) — it executes **no** SQLite or shell queries in the web app. Real in-memory SQLite (`sqlite3 :memory:`) execution is confined strictly to the standalone preserved Python script `scripts/secure_sql_demo.py`.
 - No screenshots were fabricated or AI-generated. Previous 11-shot filenames have been replaced cleanly, and temporary `.playwright-cli/` artifacts are removed after verification.

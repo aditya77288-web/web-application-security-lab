@@ -1,6 +1,6 @@
 # SentinelX — Architecture & Data Flow
 
-This document describes the **actual implemented architecture** of SentinelX (`web-application-security-lab`). It reflects the codebase as built across Phases 1–5 and makes no claims about unimplemented components (such as authentication, RBAC, external scanners, or cloud databases).
+This document describes the **actual implemented architecture** of SentinelX (`web-application-security-lab`). It reflects the codebase as built across Phases 1–6 (including subsequent browser QA fixes) and makes no claims about unimplemented components (such as authentication, RBAC, external scanners, or cloud databases).
 
 ---
 
@@ -108,12 +108,12 @@ Browser ──► securityHeaders ──► express.json(64kb) [skipped for mult
    - `reportHtmlGenerator.js` (strict HTML escaping + dedicated CSS-string escaping for `@page` running headers/footers, zero `<script>`, zero external CDNs), or
    - `reportPdfGenerator.js` (`pdfkit` A4 layout with WinAnsi text sanitization, PNG chunk + `zlib.inflateSync` pre-validation, tables, embedded images, headers, and `Page X of Y` footers).
 4. Saved reports are written to `data/generated-reports/<uuid>.<pdf|html>` (`0o600`, `flag: 'wx'`), SHA-256 hashed, and recorded in `generated_reports` with auto-incremented version labels (`v1.0`, `v2.0`, …). If persistence fails, the written file is cleaned up.
-5. HTML previews are served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox` and rendered inside `<iframe sandbox="" srcdoc="...">`.
+5. HTML previews are served with `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src 'none'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; sandbox` via `GET /api/v1/reports/preview` or `GET /api/v1/reports/:id/preview` and rendered inside `<iframe sandbox="" src="...">` (so the dedicated preview CSP applies cleanly without relaxing the main application CSP).
 
 ### 6. Isolated SQL Injection Demonstration Flow
 1. `POST /api/sql-demo` accepts a validated string (`username`, max `200` characters).
-2. `sqlDemoService.js` demonstrates side-by-side how naive string concatenation alters SQL query syntax versus how parameterized binding (`?`) treats input strictly as literal data — without executing concatenated SQL against `data/sentinelx.db`.
-3. `GET /api/sql-demo/source` returns the preserved `scripts/secure_sql_demo.py` source read-only.
+2. `sqlDemoService.js` runs a safe **JavaScript regex/array simulation** (no SQL or shell execution) over the demo users (`alice`, `bob`, `charlie`) to illustrate naive string concatenation versus parameterized binding (`?`). It does **not** execute real SQLite queries against `data/sentinelx.db` or OWASP Juice Shop.
+3. `GET /api/sql-demo/source` returns the preserved `scripts/secure_sql_demo.py` source read-only; running that Python script standalone executes **real in-memory SQLite (`sqlite3 :memory:`)**.
 
 ---
 

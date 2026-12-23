@@ -47,7 +47,7 @@ Manual introductory security assessments frequently suffer from fragmented evide
 - **Executive Security Dashboard** — Live SQLite KPIs, SVG severity distribution ring, remediation status bars, recent findings, assessment overview, and activity log.
 - **Assessment Management** — Full CRUD, search/filter/sort, scope/limitation tracking, `authorizationConfirmed` gate, safe `http://`/`https://` URL validation, date-range checks, history timeline, and cascade deletion protecting original seed records.
 - **Vulnerability Intelligence** — Full CRUD, OWASP Top 10 (2021) & CWE catalogs, server-authoritative FIRST CVSS v3.1 base scoring, linked Vault evidence, linked retests, and immutable `status_history`.
-- **Security Tools** — Interactive FIRST CVSS v3.1 Base Score Calculator (vector parser, presets, Roundup math) and interactive SQL Injection Prevention Lab with read-only viewer for `scripts/secure_sql_demo.py`.
+- **Security Tools** — Interactive FIRST CVSS v3.1 Base Score Calculator (vector parser, presets, Roundup math) and interactive SQL Injection Prevention Lab (safe JavaScript regex/array simulation — no SQL execution) paired with a read-only viewer for `scripts/secure_sql_demo.py` (which uses real `sqlite3 :memory:`).
 - **Evidence Vault** — Upload (`PNG`, `JPEG`, `WebP`, `TXT`, `JSON`, max `5 MB`), magic-byte/MIME anti-spoofing, duplicate SHA-256 blocking, UUIDv4 `0o600` storage outside `public/`, symlink refusal, live SHA-256 verification, sandboxed inline preview, metadata editing, and safe downloads.
 - **Vulnerability Retesting Center** — Before/after evidence linking, request/response comparison panes, mandatory evidence on `Successfully Remediated`, controlled lifecycle transitions, and locking of retests that closed findings as `Verified Fixed`.
 - **Professional Reporting** — Dedicated **Reports** view generating versioned A4 **PDF** and print-friendly **HTML** reports, live unsaved sandboxed HTML preview, SHA-256 integrity verification, safe deletion, `"Not recorded"` missing-data accuracy, and preserved original `.docx` download.
@@ -80,7 +80,7 @@ web-application-security-lab/
 │   └── services/                  # store, cvss, fileVault, report*, sqlDemoService
 ├── public/                        # Static vanilla UI (index.html, styles/, js/)
 ├── evidence/                      # Preserved original PNG screenshots (*.png.png)
-├── reports/                       # Preserved original DOCX assessment report
+├── reports/                       # Preserved original DOCX + redesigned PORTFOLIO DOCX/PDF
 ├── scripts/secure_sql_demo.py     # Recovered Python parameterized SQLite demo
 ├── tests/                         # api, phase2, phase3, phase5, security test suites
 └── data/                          # Runtime-only (gitignored): sentinelx.db, vault/, generated-reports/
@@ -171,7 +171,7 @@ Full technical details and limitations are documented in **[SECURITY.md](SECURIT
 
 - **Input validation**: Strict type, length, enum, URL-scheme, ISO calendar-date, and server-side CVSS v3.1 enforcement (`src/middleware/validate.js`).
 - **SQL injection prevention**: 100% parameterized `node:sqlite` prepared statements, escaped `LIKE` wildcards, and allowlisted sort keys.
-- **XSS prevention**: Zero `innerHTML` in `public/js/`, strict CSP, HTML + CSS-string escaping in reports, zero `<script>` tags in generated HTML, and `<iframe sandbox="" srcdoc="...">` previews.
+- **XSS prevention**: Zero `innerHTML` in `public/js/`, strict CSP, HTML + CSS-string escaping in reports, zero `<script>` tags in generated HTML, and `<iframe sandbox="" src="...">` previews served with a dedicated `HTML_PREVIEW_CSP` header.
 - **Secure file & report handling**: Custom bounded streaming multipart parser, magic-byte/MIME/extension agreement, dangerous-content rejection, UUIDv4 filenames (`0o600`, `flag: 'wx'`) outside `public/`, `path.resolve` boundary checks, `fs.lstat()` symlink refusal, sanitized download filenames, and SHA-256 verification.
 - **HTTP hardening & errors**: `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
 

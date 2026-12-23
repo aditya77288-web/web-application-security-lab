@@ -5,6 +5,8 @@
 **Browser Tooling:** Real Chromium via `playwright-cli` v0.1.22 (headless Chromium)  
 **Database Baseline:** `data/sentinelx.db` (`ASM-JUICE-001`, `F-01`, `T-02`, `EV-ORIG-01..05`, `0` retests, `0` saved reports)
 
+> **Archival Note (Screenshot Refresh):** This report preserves the exact outcomes and test matrix of the initial **2026-12-22 Chromium QA pass**, which captured `11` screenshots (`01-dashboard-dark.png` through `11-mobile-dashboard-dark.png`). Those older screenshot filenames have since been **superseded and replaced** by the curated **15-screenshot portfolio gallery** in [`docs/portfolio-assets/SCREENSHOT_GALLERY.md`](portfolio-assets/SCREENSHOT_GALLERY.md) (inventory: [`docs/portfolio-assets/README.md`](portfolio-assets/README.md)). Manual screen-reader testing (NVDA/VoiceOver) and CI-integrated visual regression checks remain pending.
+
 ---
 
 ## 1. Executive Summary
@@ -14,7 +16,7 @@ SentinelX was exercised end-to-end in a real Chromium browser across all primary
 - **Browser QA Run 1 (Full Suite):** `28/30` assertions passed (`2` test-script selector/count mismatches confirmed as passing in Run 2).
 - **Browser QA Run 2 (Targeted Post-Fix Re-Verification):** `4/4` assertions passed (Assessment modal validation scoped to `#modal-body .form-feedback`, cover-page metadata contrast fix, clean CVSS screenshot, paired SQL Lab comparisons `6` total = `3` unsafe + `3` safe).
 - **Final Console & Network Health:** `0` console errors, `0` console warnings, `0` uncaught page errors, `0` failed network requests (`HTTP >= 400`).
-- **Visual Screenshots Captured & Inspected:** `11/11` genuine PNG screenshots in `docs/portfolio-assets/screenshots/`.
+- **Visual Screenshots Captured & Inspected (Initial QA Pass):** `11/11` genuine PNG screenshots captured during that QA run *(later superseded by the 15-screenshot gallery — see Archival Note above)*.
 
 ---
 
