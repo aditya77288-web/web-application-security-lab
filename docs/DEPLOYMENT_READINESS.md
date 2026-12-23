@@ -9,14 +9,14 @@
 
 | Area | Current Implementation | Production Readiness | Action Required Before Public Deployment |
 | --- | --- | --- | --- |
-| **Environment Variables** | `.env.example` defines `PORT`, `SENTINELX_DB_PATH`, `SENTINELX_VAULT_DIR`, `SENTINELX_GENERATED_REPORTS_DIR`. Zero secrets required. | Ready (local) | Document backup paths and restrict env file permissions in hosted environments. |
+| **Environment Variables** | `.env.example` defines `HOST` (`127.0.0.1`), `PORT` (`3000`), `SENTINELX_DB_PATH`, `SENTINELX_VAULT_DIR`, `SENTINELX_GENERATED_REPORTS_DIR`. Zero secrets required. | Ready (local) | Document backup paths and restrict env file permissions in hosted environments. |
 | **Database Persistence** | `node:sqlite` (`data/sentinelx.db`, WAL mode, `PRAGMA foreign_keys = ON`). Excluded by `.gitignore`. | Local only | Ephemeral container filesystems lose `data/`. Mount a durable persistent volume with automated backups (or migrate to managed PostgreSQL for multi-user scale). |
 | **Generated Report Persistence** | Stored in `data/generated-reports/` using UUIDv4 names (`0o600`, `flag: 'wx'`). | Local only | Requires durable volume storage, disk-quota monitoring, and retention policies. |
 | **Evidence Storage Persistence** | Stored in `data/vault/` using UUIDv4 names (`0o600`, `flag: 'wx'`). | Local only | Requires durable volume storage, backup parity with SQLite metadata, and optional AV scanning. |
 | **File Permissions** | Vault and report files written with `0o600`; static serving uses `dotfiles: 'ignore'`. | Ready | Verify host directory ownership/umask (`0o700`) and run Node as a non-root user. |
-| **Production Start Command** | `npm start` → `node server.js` (binds `0.0.0.0:PORT`, graceful `SIGTERM`/`SIGINT` SQLite close). | Local / Container | **Important:** Default bind host `0.0.0.0` listens on all interfaces; for strictly local use, place behind loopback firewalling or restrict to `127.0.0.1` via host/proxy config. |
+| **Production Start Command** | `npm start` → `node server.js` (defaults to **`127.0.0.1:3000`**; explicit `HOST=0.0.0.0` supported for controlled containers; graceful `SIGTERM`/`SIGINT` SQLite close). | Ready (local) | Set `HOST=0.0.0.0` only inside isolated/proxied container environments; never expose unauthenticated port `3000` publicly. |
 | **Error Handling** | `src/middleware/errorHandler.js` returns safe `{ error, code }` JSON without stack traces or internal paths; handles `400`, `404`, `405`, `413`, `500`. | Ready | Add structured error reporting/correlation IDs if operated in production. |
-| **Security Headers** | CSP, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `x-powered-by` disabled. | Partial | Add **HSTS** and **TLS termination** at a reverse proxy (Caddy/Nginx/Cloud load balancer). |
+| **Security Headers & Fonts** | Strict `'self'` CSP (incl. `frame-ancestors 'self'`, zero Google Fonts domains), `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `x-powered-by` disabled; self-hosted Apache-2.0 `JetBrains Mono` + system sans-serif fallback. | Partial | Add **HSTS** and **TLS termination** at a reverse proxy (Caddy/Nginx/Cloud load balancer). |
 | **Health Check Endpoint** | `GET /api/health` returns `200` with `{ status: 'ok', service: 'sentinelx-web-lab', timestamp }`. | Ready (basic) | Note: `/api/health` does not currently run a SQLite `SELECT 1` readiness probe; add a DB check if used by orchestrators. |
 | **Logging Behavior** | Minimal stdout startup message (`server.js`) and `console.error` of `err?.message` on unhandled `500` errors (`errorHandler.js`). No secret or payload logging. | Basic | Add structured JSON access/audit logging (with PII/secret redaction) and log rotation for hosted environments. |
 | **Dependency Configuration** | Only 2 runtime dependencies (`express ^4.21.2`, `pdfkit ^0.21.0`). Synchronized `package-lock.json` passes `npm ci`; `npm audit` reports `0` vulnerabilities. `engines.node >= 22.13.0`. | Ready | Keep automated CI & Dependabot/renovate updates enabled. |
@@ -34,7 +34,7 @@ Deploying SentinelX directly to a public URL without remediation would allow any
 - Trigger CPU/memory-heavy PDF and inline-image HTML report generation repeatedly without rate limits.
 - Access traffic in cleartext unless wrapped by TLS termination.
 
-Additionally, `server.js` binds to `0.0.0.0` (standard for container previews) and stores state locally inside `data/`, which is unsuitable for stateless/ephemeral serverless hosting without a persistent volume.
+Additionally, runtime state is stored locally inside `data/`, which is unsuitable for stateless/ephemeral serverless hosting without a persistent volume. While `server.js` now defaults to loopback (`127.0.0.1`), setting `HOST=0.0.0.0` in a container without an authenticating reverse proxy exposes all endpoints to the network.
 
 ---
 
@@ -57,6 +57,8 @@ cp .env.example .env   # optional; defaults work out of the box
 npm start
 ```
 
-Open `http://localhost:3000`. Keep host firewall rules restricting inbound access to port `3000` when running on shared Wi-Fi or university networks.
+Open `http://127.0.0.1:3000`. SentinelX defaults to loopback-only binding (`HOST=127.0.0.1`). For a controlled container environment where an external proxy forwards traffic, set `HOST=0.0.0.0` explicitly.
+
+Note that HTML previews of archived PDF reports (`GET /api/v1/reports/:id/preview?mode=html`) are **live re-renders** from current SQLite data (labeled with warning banners and `X-SentinelX-Preview-Mode: live-rerender`); download and verify the archived PDF for exact historical integrity.
 
 To reset runtime demo data cleanly without touching preserved original artifacts (`evidence/`, `reports/`, `scripts/`), stop the server and delete the gitignored `data/` directory; SentinelX will recreate and re-seed `data/sentinelx.db` on next start.

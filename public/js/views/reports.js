@@ -104,12 +104,28 @@ export function openReportPreviewModal({ title, subtitle, previewUrl = null, htm
       }
     });
     hashBox.append(verifyBtn);
+
+    const isLivePdfReRender =
+      report.format === 'pdf' && Boolean(previewUrl && previewUrl.includes('mode=html'));
+    if (isLivePdfReRender) {
+      const warnBox = el('div', 'notice-strip report-live-warning');
+      warnBox.setAttribute('role', 'alert');
+      warnBox.append(
+        el('strong', '', 'Live Re-Render — Not an Immutable Historical Snapshot'),
+        el(
+          'p',
+          '',
+          'This HTML preview is rebuilt live from the current SQLite database records and may differ from the originally generated, SHA-256-verified archived PDF stored on disk. Use Download PDF or Verify Integrity for the original archived file.'
+        )
+      );
+      body.append(warnBox);
+    }
   } else {
     body.append(
       el(
         'p',
         'field-hint',
-        'Live unsaved preview rendered directly from the current SQLite records in a sandboxed frame (scripts disabled).'
+        'Live unsaved HTML preview rendered directly from the current SQLite records in a sandboxed frame (scripts disabled). This is not an immutable historical snapshot.'
       )
     );
   }
@@ -312,7 +328,7 @@ export function openGenerateReportModal({ assessments, reference, onGenerated })
     const asm = assessments.find((a) => a.id === payload.assessmentId);
     openReportPreviewModal({
       title: payload.title || `${asm?.name || payload.assessmentId} — Live Preview`,
-      subtitle: `${payload.assessmentId} · Unsaved HTML Snapshot`,
+      subtitle: `${payload.assessmentId} · Live Unsaved HTML Re-Render`,
       previewUrl: `/api/v1/reports/preview?${params.toString()}`,
     });
   });
@@ -453,10 +469,13 @@ export function renderReportsView(container, reports, reportStats, { assessments
   container.append(listPlane);
 
   const handlePreview = (report) => {
-    const url = report.format === 'pdf' ? `${report.previewUrl}?mode=html` : report.previewUrl;
+    const isPdfHtmlPreview = report.format === 'pdf';
+    const url = isPdfHtmlPreview ? `${report.previewUrl}?mode=html` : report.previewUrl;
     openReportPreviewModal({
       title: `${report.title}`,
-      subtitle: `${report.id} · ${report.assessmentRef} · ${report.versionLabel}`,
+      subtitle: isPdfHtmlPreview
+        ? `${report.id} · ${report.assessmentRef} · ${report.versionLabel} · Live HTML Re-Render (Archived PDF on disk)`
+        : `${report.id} · ${report.assessmentRef} · ${report.versionLabel} · Archived HTML File`,
       previewUrl: url,
       report,
       onDeleted: onRefresh,

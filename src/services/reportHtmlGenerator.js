@@ -710,6 +710,21 @@ export function generateReportHtml(data) {
     color: #334155;
     font-size: 9pt;
   }
+  .live-rerender-banner {
+    padding: 12px 16mm;
+    background: #fffbeb;
+    border-bottom: 2px solid #d97706;
+    color: #78350f;
+    font-size: 8.8pt;
+    line-height: 1.45;
+  }
+  .live-rerender-banner strong {
+    display: block;
+    font-size: 9pt;
+    letter-spacing: 0.02em;
+    color: #92400e;
+    margin-bottom: 2px;
+  }
   .compare-cols {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -767,6 +782,14 @@ export function generateReportHtml(data) {
 </head>
 <body>
   <div class="report-shell">
+    ${
+      meta.isLiveReRender
+        ? `<div class="live-rerender-banner" role="alert">
+      <strong>LIVE RE-RENDER — NOT AN IMMUTABLE HISTORICAL SNAPSHOT</strong>
+      This HTML preview was rebuilt live from the current SQLite database records${meta.reRenderedAt ? ` on ${escapeHtml(formatUtcTimestamp(meta.reRenderedAt))}` : ''} and may differ from the originally generated, SHA-256-verified archived PDF${meta.livePreviewReportId ? ` (${escapeHtml(meta.livePreviewReportId)} · ${escapeHtml(meta.versionLabel)})` : ''}. Download and verify the archived PDF for exact historical integrity.
+    </div>`
+        : ''
+    }
     <!-- COVER PAGE -->
     <section class="cover-page">
       <div class="cover-accent"></div>

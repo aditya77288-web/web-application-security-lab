@@ -43,21 +43,23 @@ Implemented in `src/middleware/validate.js`:
 - **Strict Content Security Policy (CSP)** applied by `src/middleware/securityHeaders.js`:
   - `default-src 'self'`
   - `script-src 'self'`
-  - `style-src 'self' https://fonts.googleapis.com`
-  - `font-src 'self' https://fonts.gstatic.com`
+  - `style-src 'self'`
+  - `font-src 'self'` *(self-hosted Apache-2.0 `JetBrains Mono` 400/500 in `public/fonts/`; system sans-serif fallback stack; zero external Google Fonts requests)*
   - `img-src 'self' data:`
   - `connect-src 'self'`
   - `object-src 'none'`
   - `base-uri 'self'`
   - `form-action 'self'`
+  - `frame-ancestors 'self'`
 - **HTML Report XSS hardening** (`src/services/reportHtmlGenerator.js`):
   - Escapes all dynamic text via `escapeHtml()`.
   - Uses a dedicated `escapeCssString()` sanitizer for CSS `@page` running headers/footers where HTML entities are not decoded.
   - Validates external links via `safeExternalHref()`.
   - Emits zero `<script>` tags and loads zero external CDNs or fonts.
-- **Sandboxed previews**:
-  - Uploaded evidence previews (`/api/v1/evidence/:id/file`) and HTML report previews (`/api/v1/reports/preview`, `/api/v1/reports/:id/preview`) serve a strict sandbox CSP (`default-src 'none'; … script-src 'none'; sandbox`).
+- **Sandboxed previews & archived-report integrity**:
+  - Uploaded evidence previews (`/api/v1/evidence/:id/file`) and HTML report previews (`/api/v1/reports/preview`, `/api/v1/reports/:id/preview`) serve a strict sandbox CSP (`default-src 'none'; … script-src 'none'; frame-ancestors 'self'; sandbox`) plus `X-Frame-Options: SAMEORIGIN`.
   - The Reports UI displays HTML previews inside `<iframe sandbox="" src="...">` (all capabilities disabled), loading `/api/v1/reports/preview` or `/api/v1/reports/:id/preview` so the response's dedicated `HTML_PREVIEW_CSP` header applies safely without loosening the main app CSP. *(An unused `srcdoc` fallback branch remains in `public/js/views/reports.js` helper signature.)*
+  - Requesting `GET /api/v1/reports/:id/preview?mode=html` for an archived PDF **re-renders HTML live from current SQLite data** (marked with `X-SentinelX-Preview-Mode: live-rerender` and prominent warning banners in both the preview modal and generated HTML). It is **not** an immutable historical snapshot; only `GET /api/v1/reports/:id/download` (or default PDF preview) and `GET /api/v1/reports/:id/verify` return and verify the original SHA-256-hashed PDF bytes.
 
 ---
 
@@ -112,14 +114,16 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 | Header | Value |
 | --- | --- |
 | `X-Content-Type-Options` | `nosniff` |
+| `X-Frame-Options` | `SAMEORIGIN` (clickjacking fallback alongside `frame-ancestors 'self'`) |
 | `Referrer-Policy` | `strict-origin-when-cross-origin` |
 | `Permissions-Policy` | `camera=(), microphone=(), geolocation=(), payment=(), usb=()` |
 | `Cross-Origin-Resource-Policy` | `same-origin` |
 | `X-Permitted-Cross-Domain-Policies` | `none` |
-| `Content-Security-Policy` | Restrictive `'self'` policy (stricter sandbox CSP on previews/downloads) |
+| `Content-Security-Policy` | Restrictive `'self'` policy with `frame-ancestors 'self'` (stricter sandbox CSP with `frame-ancestors 'self'` on report previews/downloads) |
 | `Cache-Control` | `no-store` on `/api` and `/api/*` |
+| `X-SentinelX-Preview-Mode` | `live-unsaved`, `live-rerender`, or `archived-file` on report preview routes |
 
-*Note:* `Strict-Transport-Security` (HSTS) is intentionally **not** set by the local HTTP server; TLS termination and HSTS must be configured on a reverse proxy if ever deployed over HTTPS.
+*Note:* `Strict-Transport-Security` (HSTS) is intentionally **not** set by the local HTTP server; TLS termination and HSTS must be configured on a reverse proxy if ever deployed over HTTPS. `server.js` binds to loopback **`127.0.0.1`** by default (`process.env.HOST || '127.0.0.1'`); set `HOST=0.0.0.0` only explicitly inside a controlled container environment.
 
 ---
 
@@ -147,7 +151,8 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 4. **No antivirus/malware scanning engine**: Upload controls rely on strict allowlisting, magic-byte validation, dangerous-pattern checks, isolation, and sandboxed serving rather than external AV signatures.
 5. **Single-process SQLite**: `node:sqlite` (`DatabaseSync`) emits an `ExperimentalWarning` on Node.js 22.x and is not designed for concurrent multi-node horizontal scaling.
 6. **No independent security audit**: Controls are verified by automated unit/integration tests and code inspection only — not by third-party penetration testing or formal certification.
-7. **Manual assistive-technology & CI visual testing pending**: Real headless Chromium QA (`docs/BROWSER_QA_REPORT.md`) and 15 verified portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) have been completed locally. Manual screen-reader testing (NVDA/VoiceOver) and CI-integrated Playwright regression checks have not yet been executed.
+7. **Manual assistive-technology & CI visual testing pending**: Real headless Chromium QA (`docs/BROWSER_QA_REPORT.md`) and 15 verified portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) have been completed locally. Because P1 removed Google Fonts (`Plus Jakarta Sans`) in favor of a system sans-serif fallback plus self-hosted `JetBrains Mono`, portfolio screenshots should be recaptured to reflect the updated typography. Manual screen-reader testing (NVDA/VoiceOver) and CI-integrated Playwright regression checks have not yet been executed.
+8. **Live PDF HTML re-render**: `GET /api/v1/reports/:id/preview?mode=html` intentionally re-renders HTML from current SQLite data rather than rasterizing the archived PDF; warning banners mark it as non-immutable.
 
 ---
 

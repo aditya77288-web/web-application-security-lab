@@ -19,12 +19,16 @@ const HTML_PREVIEW_CSP = [
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
+  "frame-ancestors 'self'",
   'sandbox',
 ].join('; ');
+
+const PDF_CSP = "default-src 'none'; frame-ancestors 'self'; sandbox";
 
 function setSafeHtmlHeaders(res, dispositionFilename = null) {
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
   res.setHeader('Content-Security-Policy', HTML_PREVIEW_CSP);
   res.setHeader('Cache-Control', 'no-store');
   if (dispositionFilename) {
@@ -73,6 +77,7 @@ export function createReportsRouter(store, vaultDir, reportsDir) {
       });
       const html = generateReportHtml(data);
       setSafeHtmlHeaders(res, null);
+      res.setHeader('X-SentinelX-Preview-Mode', 'live-unsaved');
       return res.status(200).send(html);
     } catch (err) {
       return next(err);
@@ -199,8 +204,12 @@ export function createReportsRouter(store, vaultDir, reportsDir) {
         data.meta.versionNumber = record.versionNumber;
         data.meta.versionLabel = record.versionLabel;
         data.meta.generatedAt = record.createdAt;
+        data.meta.isLiveReRender = true;
+        data.meta.livePreviewReportId = record.id;
+        data.meta.reRenderedAt = new Date().toISOString();
         const html = generateReportHtml(data);
         setSafeHtmlHeaders(res, null);
+        res.setHeader('X-SentinelX-Preview-Mode', 'live-rerender');
         return res.status(200).send(html);
       }
 
@@ -220,14 +229,17 @@ export function createReportsRouter(store, vaultDir, reportsDir) {
 
       if (record.format === 'html') {
         setSafeHtmlHeaders(res, null);
+        res.setHeader('X-SentinelX-Preview-Mode', 'archived-file');
         res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
         return res.status(200).send(file.bytes);
       }
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      res.setHeader('Content-Security-Policy', PDF_CSP);
       res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-SentinelX-Preview-Mode', 'archived-file');
       res.setHeader('Content-Disposition', `inline; filename="${filename}"`);
       return res.status(200).send(file.bytes);
     } catch (err) {
@@ -262,7 +274,8 @@ export function createReportsRouter(store, vaultDir, reportsDir) {
 
       res.setHeader('Content-Type', 'application/pdf');
       res.setHeader('X-Content-Type-Options', 'nosniff');
-      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
+      res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+      res.setHeader('Content-Security-Policy', PDF_CSP);
       res.setHeader('Cache-Control', 'no-store');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       return res.status(200).send(file.bytes);

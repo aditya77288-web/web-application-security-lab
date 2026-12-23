@@ -40,7 +40,7 @@ The project explores two interconnected engineering questions within a self-cont
 SentinelX adopts a four-layer local architecture (detailed in [`docs/ARCHITECTURE.md`](ARCHITECTURE.md) and [`docs/architecture-diagram.svg`](architecture-diagram.svg)):
 
 - **Presentation Layer (`public/`)**: Framework-free HTML, CSS custom properties (Fluid Glass dark/light themes), and vanilla ES modules communicating with JSON and multipart REST APIs.
-- **HTTP & Middleware Layer (`server.js`, `src/app.js`, `src/middleware/`)**: Express 4 server enforcing security headers, restrictive CSP, JSON body size caps (`64kb`), streaming multipart parsing, input validation, and safe error serialization.
+- **HTTP & Middleware Layer (`server.js`, `src/app.js`, `src/middleware/`)**: Express 4 server defaulting to loopback (`127.0.0.1`, explicit `HOST` override), enforcing strict `'self'` CSP (`frame-ancestors 'self'`, zero Google Fonts domains), `X-Frame-Options: SAMEORIGIN`, JSON body size caps (`64kb`), streaming multipart parsing, input validation, and safe error serialization.
 - **Domain Service Layer (`src/services/`)**: Modular services encapsulating SQLite persistence, CVSS v3.1 math, file vault validation, report data snapshotting, HTML/PDF rendering, and the safe JavaScript regex/array SQL injection simulation (separate from the real `sqlite3 :memory:` Python script `scripts/secure_sql_demo.py`).
 - **Persistence Layer (`data/` + preserved lab folders)**: Runtime SQLite database in WAL mode with foreign keys enabled, isolated `0o600` UUID evidence vault, isolated `0o600` UUID generated reports directory, and read-only preserved original assets.
 
@@ -75,7 +75,7 @@ SentinelX was delivered across five incremental engineering phases:
 
 Verification combines automated integration/security testing with static checks and live HTTP smoke testing:
 
-- **Automated test runner (`node --test tests/*.test.js`)**: Five test suites covering API contracts, Phase 2 CRUD/CVSS/restart persistence, Phase 3 vault/retesting/lifecycle enforcement, Phase 5 PDF/HTML reporting/escaping/tamper detection, and security regressions (multipart malformation, symlink rejection, prototype-pollution keys, corrupt PNG non-hanging regression).
+- **Automated test runner (`node --test tests/*.test.js`)**: Six test suites covering API contracts, Phase 2 CRUD/CVSS/restart persistence, Phase 3 vault/retesting/lifecycle enforcement, Phase 5 PDF/HTML reporting/escaping/tamper detection, security regressions (multipart malformation, symlink rejection, prototype-pollution keys, corrupt PNG non-hanging regression), and P1 hardening regressions (default binding, `HOST` override, clickjacking headers, self-hosted fonts, live PDF HTML preview warning, and archived PDF SHA-256 integrity).
 - **Syntax & build verification**: `npm run lint` runs `node --check` across `server.js`, `src/`, `public/js/`, and `tests/`; `npm run build` checks presence of 18 required application, script, and original report files.
 - **Supply-chain audit**: `npm audit` verifies zero known vulnerabilities across installed npm dependencies; `npm ci` confirms lockfile reproducibility.
 - **GitHub Actions CI (`.github/workflows/ci.yml`)**: Runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x` for pushes and pull requests to `main`.
@@ -85,10 +85,10 @@ Verification combines automated integration/security testing with static checks 
 
 - **Original lab records accurately preserved and hashed** inside `data/sentinelx.db`:
   - `ASM-JUICE-001` (*OWASP Juice Shop Local Security Assessment*, `In Progress`, `isOriginalSeed = true`).
-  - `F-01` (*Database Error Detail Disclosure / Potential SQL Injection*): `Medium`, `Provisional`, `Open`, unscored (HTTP 500 exposing SQLite error text; does not prove exploitable SQL injection).
-  - `T-02` (*Basic Cross-Site Scripting (XSS) Checks*): `Informational`, `Not Demonstrated`, `Open`, unscored (two basic payloads did not trigger alerts; does not prove target-wide XSS absence).
+  - `F-01` (*Database Error Detail Disclosure / Potential SQL Injection*): `Medium`, **Provisional**, `Open`, unscored (no CVSS vector fabricated). Screenshot evidence shows an HTTP 500 exposing SQLite error text; does not conclusively demonstrate exploitable SQL injection.
+  - `T-02` (*Basic Cross-Site Scripting (XSS) Checks*): `Informational`, **Not Demonstrated**, `Open`, unscored (two basic payloads did not trigger alerts; does not prove target-wide XSS absence).
   - `EV-ORIG-01` through `EV-ORIG-05`: Verified identical SHA-256 digests between root historical copies and `evidence/*.png.png`, plus matching `.docx` digest between root and `reports/`.
-- **Automated verification (executed locally in Phase 6)**: See exact command output figures in the final Phase 6 report / `README.md` (`56` tests across `16` suites passing, `0` failed, `0` npm audit vulnerabilities, `57` JS files syntax-checked, `18` required build files verified).
+- **Automated verification (executed locally after P1 hardening)**: `61` tests across `18` suites passing (`0` failed), `0` npm audit vulnerabilities, `58` JS files syntax-checked, and `18` required build files verified.
 - **Security defect discovered and fixed during Phase 5 testing**: Passing a corrupt PNG with an invalid zlib checksum caused `pdfkit@0.21.0` to hang inside `doc.image()`. Adding structural PNG chunk + `zlib.inflateSync` pre-validation resolved the hang permanently and is covered by a regression test.
 
 ## 11. Limitations
@@ -97,7 +97,7 @@ Verification combines automated integration/security testing with static checks 
 - **Narrow original target scope**: Historical OWASP Juice Shop testing covered a single search endpoint and two basic XSS checks — it is not a full web application penetration test.
 - **Experimental SQLite binding**: Built-in `node:sqlite` emits an experimental runtime warning in Node.js 22.x.
 - **PDF image support**: Inline PDF embedding supports verified PNG and JPEG images up to 2 MB; WebP evidence is listed by metadata and SHA-256 hash.
-- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) and 15 verified portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) have been completed locally; manual screen-reader verification and CI-integrated visual regression checks have not yet been performed.
+- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) and 15 portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) were completed prior to P1 font hardening (recapture recommended for the system sans-serif fallback + self-hosted `JetBrains Mono` typography and the new live PDF HTML preview warning banner). Manual screen-reader verification and CI-integrated visual regression checks have not yet been performed.
 - **No dynamic DOCX generation**: Only the preserved original `.docx` report is downloadable in Word format.
 
 ## 12. Future Research & Engineering Directions

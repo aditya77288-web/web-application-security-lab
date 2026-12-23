@@ -153,7 +153,7 @@ Idempotent startup seeding preserves `ASM-JUICE-001`, `F-01`, `T-02`, and `EV-OR
 | `POST` | `/api/v1/reports/preview` | Render unsaved HTML preview directly from SQLite |
 | `POST` | `/api/v1/reports/generate` | Generate, save (`0o600` UUID file), and version a PDF or HTML report |
 | `GET` / `DELETE` | `/api/v1/reports/:id` | Inspect report metadata or delete only the generated report & file |
-| `GET` | `/api/v1/reports/:id/preview` | Sandboxed inline HTML/PDF preview (`?mode=html` for PDF HTML snapshot) |
+| `GET` | `/api/v1/reports/:id/preview` | Sandboxed inline HTML/PDF preview (`?mode=html` is a **live re-render** from current SQLite data with warning banners, not an immutable snapshot) |
 | `GET` | `/api/v1/reports/:id/download` | Safe attachment download with sanitized filename |
 | `GET` | `/api/v1/reports/:id/verify` | On-disk SHA-256 & byte-size integrity check |
 
@@ -171,9 +171,10 @@ Full technical details and limitations are documented in **[SECURITY.md](SECURIT
 
 - **Input validation**: Strict type, length, enum, URL-scheme, ISO calendar-date, and server-side CVSS v3.1 enforcement (`src/middleware/validate.js`).
 - **SQL injection prevention**: 100% parameterized `node:sqlite` prepared statements, escaped `LIKE` wildcards, and allowlisted sort keys.
-- **XSS prevention**: Zero `innerHTML` in `public/js/`, strict CSP, HTML + CSS-string escaping in reports, zero `<script>` tags in generated HTML, and `<iframe sandbox="" src="...">` previews served with a dedicated `HTML_PREVIEW_CSP` header.
-- **Secure file & report handling**: Custom bounded streaming multipart parser, magic-byte/MIME/extension agreement, dangerous-content rejection, UUIDv4 filenames (`0o600`, `flag: 'wx'`) outside `public/`, `path.resolve` boundary checks, `fs.lstat()` symlink refusal, sanitized download filenames, and SHA-256 verification.
-- **HTTP hardening & errors**: `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
+- **XSS & clickjacking prevention**: Zero `innerHTML` in `public/js/`, strict `'self'` CSP (`frame-ancestors 'self'`, `style-src 'self'`, `font-src 'self'`, zero Google Fonts domains), `X-Frame-Options: SAMEORIGIN`, HTML + CSS-string escaping in reports, zero `<script>` tags in generated HTML, and `<iframe sandbox="" src="...">` previews served with a dedicated `HTML_PREVIEW_CSP` header.
+- **Self-hosted fonts**: Apache-2.0 `JetBrains Mono` (400/500) served locally from `public/fonts/` paired with a system sans-serif fallback stack (`Plus Jakarta Sans` removed to eliminate external requests).
+- **Secure file & report handling**: Custom bounded streaming multipart parser, magic-byte/MIME/extension agreement, dangerous-content rejection, UUIDv4 filenames (`0o600`, `flag: 'wx'`) outside `public/`, `path.resolve` boundary checks, `fs.lstat()` symlink refusal, sanitized download filenames, SHA-256 verification, and explicit live-re-render warnings on archived PDF `?mode=html` previews.
+- **HTTP hardening & errors**: Default loopback binding (`127.0.0.1`), `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
 
 ## 11. Vulnerability Assessment Methodology
 
@@ -221,6 +222,7 @@ Copy `.env.example` to `.env` if you want to override defaults (no API keys or s
 
 | Variable | Default | Description |
 | --- | --- | --- |
+| `HOST` | `127.0.0.1` | Interface to bind (`127.0.0.1` loopback by default; set `0.0.0.0` only explicitly in controlled container environments) |
 | `PORT` | `3000` | HTTP port the Express server listens on |
 | `SENTINELX_DB_PATH` | `data/sentinelx.db` | Optional SQLite database path (supports `:memory:` in tests) |
 | `SENTINELX_VAULT_DIR` | `data/vault` | Optional isolated Evidence Vault directory |
@@ -229,17 +231,20 @@ Copy `.env.example` to `.env` if you want to override defaults (no API keys or s
 ## 17. Local Execution Instructions
 
 ```bash
-# Development / local workspace
+# Development / local workspace (binds to 127.0.0.1:3000)
 npm run dev
 
 # Production-mode local start
 NODE_ENV=production npm start
 
+# Explicit container binding (use only behind an isolated network / reverse proxy)
+HOST=0.0.0.0 PORT=3000 npm start
+
 # Standalone original Python SQL demonstration
 cd scripts && python3 secure_sql_demo.py
 ```
 
-Open `http://localhost:3000`. See **[docs/DEPLOYMENT_READINESS.md](docs/DEPLOYMENT_READINESS.md)** before considering any non-local hosting.
+Open `http://127.0.0.1:3000`. See **[docs/DEPLOYMENT_READINESS.md](docs/DEPLOYMENT_READINESS.md)** before considering any non-local hosting.
 
 ## 18. Automated Testing Instructions
 
@@ -250,7 +255,7 @@ npm test         # Runs Node.js test suite (tests/*.test.js)
 npm audit        # Checks npm dependencies for known advisories
 ```
 
-Latest verified suite run: **`56` tests across `16` suites — `56` passed, `0` failed**, **`57` JS files syntax-checked**, **`18` required build files verified**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
+Latest verified suite run: **`61` tests across `18` suites — `61` passed, `0` failed**, **`58` JS files syntax-checked**, **`18` required build files verified**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
 
 ## 19. Screenshots
 

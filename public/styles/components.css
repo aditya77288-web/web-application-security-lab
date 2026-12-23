@@ -2305,6 +2305,22 @@ tbody tr:last-child td {
   flex: 1 1 220px;
 }
 
+.report-live-warning {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.report-live-warning strong {
+  font-size: 13px;
+}
+
+.report-live-warning p {
+  margin: 0;
+}
+
 .report-frame-wrap {
   border-radius: var(--radius-inner);
   border: 1px solid var(--glass-line-strong);

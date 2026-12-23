@@ -1,13 +1,19 @@
 import { createApp } from './src/app.js';
 
-const PORT = Number(process.env.PORT) || 3000;
-const HOST = '0.0.0.0';
+const rawPort = process.env.PORT;
+const parsedPort = rawPort !== undefined && rawPort !== '' ? Number(rawPort) : NaN;
+const PORT = Number.isInteger(parsedPort) && parsedPort >= 0 && parsedPort <= 65535 ? parsedPort : 3000;
+const HOST = process.env.HOST || '127.0.0.1';
 
 const app = createApp();
 const store = app.locals.store;
 
 const server = app.listen(PORT, HOST, () => {
-  console.log(`SentinelX Web Lab running on http://localhost:${PORT} (bound to ${HOST}:${PORT})`);
+  const addr = server.address();
+  const boundHost = typeof addr === 'object' && addr ? addr.address : HOST;
+  const boundPort = typeof addr === 'object' && addr ? addr.port : PORT;
+  const displayHost = boundHost.includes(':') ? `[${boundHost}]` : boundHost;
+  console.log(`SentinelX Web Lab running on http://${displayHost}:${boundPort} (bound to ${boundHost}:${boundPort})`);
 });
 
 server.on('error', (error) => {
