@@ -97,7 +97,7 @@ Verification combines automated integration/security testing with static checks 
 - **Narrow original target scope**: Historical OWASP Juice Shop testing covered a single search endpoint and two basic XSS checks — it is not a full web application penetration test.
 - **Experimental SQLite binding**: Built-in `node:sqlite` emits an experimental runtime warning in Node.js 22.x.
 - **PDF image support**: Inline PDF embedding supports verified PNG and JPEG images up to 2 MB; WebP evidence is listed by metadata and SHA-256 hash.
-- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) and 15 portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) were completed prior to P1 font hardening (recapture recommended for the system sans-serif fallback + self-hosted `JetBrains Mono` typography and the new live PDF HTML preview warning banner). Manual screen-reader verification and CI-integrated visual regression checks have not yet been performed.
+- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) was completed locally, and all 15 portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) were recaptured post-P1 with the self-hosted `JetBrains Mono` / system sans-serif typography and the live PDF HTML preview warning banner. Manual screen-reader verification and CI-integrated visual regression checks have not yet been performed.
 - **No dynamic DOCX generation**: Only the preserved original `.docx` report is downloadable in Word format.
 
 ## 12. Future Research & Engineering Directions

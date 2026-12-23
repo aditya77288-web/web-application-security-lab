@@ -2,9 +2,9 @@
 
 This gallery documents **15 genuine, high-resolution screenshots** of **SentinelX — Web Application Security Assessment & Hardening Lab**, curated for UK MSc Cyber Security portfolio review.
 
-- **Capture Method:** Real headless Chromium (`playwright-cli` v0.1.22) against the live local Express + SQLite application (`http://127.0.0.1:3000/`).
-- **Data Integrity:** Seeded baseline database (`ASM-JUICE-001`, `F-01`, `T-02`, `EV-ORIG-01..05`, `0` retests, `0` generated reports, `1` seeded activity log entry). No mock findings, fabricated CVSS assignments, or AI-generated images are used.
-- **Runtime Hygiene:** `0` console errors, `0` failed network requests, zero toasts or loading states, reduced motion enabled, and zero duplicate captures.
+- **Capture Method:** Real headless Chromium (`playwright-core`) against the live local Express + SQLite application bound to loopback (`http://127.0.0.1:<port>/`) following P1 security hardening, using an isolated temporary SQLite database, vault, and reports directory so workspace `data/` remains clean.
+- **Data Integrity:** Seeded baseline database (`ASM-JUICE-001`, `F-01`, `T-02`, `EV-ORIG-01..05`, `0` retests, `0` generated reports, `1` seeded activity log entry) for shots `01`–`07` and `09`–`15`. Shot `08` generates one ephemeral archived PDF (`RPT-7BAA16AF · v1.0`) in the isolated temp database specifically to demonstrate the authentic live HTML re-render warning banners and SHA-256 integrity verification state. No mock findings, fabricated CVSS assignments, or AI-generated images are used.
+- **Typography & Runtime Hygiene:** Self-hosted Apache-2.0 `JetBrains Mono` (`400`/`500`) verified loaded with system sans-serif fallback stack, `0` external network requests, `0` console errors, `0` failed network requests, `0` horizontal overflow (`1440px`, `768px`, `390px`), `0` broken visible images, reduced motion enabled, and zero toasts or loading states.
 - **Original Evidence Preservation:** All historical OWASP Juice Shop lab screenshots remain untouched inside [`evidence/`](../../evidence/) and all original/portfolio report documents remain untouched inside [`reports/`](../../reports/).
 
 For the technical capture inventory and viewport metadata table, see [`README.md`](README.md).
@@ -74,7 +74,7 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 ### 05 — Evidence Vault (Integrity-Tracked Storage)
 ![05 — Evidence Vault (Integrity-Tracked Storage)](screenshots/05-evidence-vault.png)
 
-- **File:** `screenshots/05-evidence-vault.png` (`1440×1380`, full page, Dark theme)
+- **File:** `screenshots/05-evidence-vault.png` (`1440×1400`, full page, Dark theme)
 - **Technical Description:** Evidence Vault grid displaying all five immutable original lab screenshots (`EV-ORIG-01..05`) with MIME tags, SHA-256 digests, finding/assessment linkage, and Inspect/Download/Verify actions.
 - **Cybersecurity Capability Demonstrated:** Tamper-evident evidence chain-of-custody using SHA-256 hashing, magic-byte/MIME validation, UUIDv4 `0o600` isolation outside `public/`, and symlink refusal.
 
@@ -96,12 +96,12 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 - **Technical Description:** Dedicated Reports view showing generated report counters, search/assessment/format/sort filter bar, clean empty baseline state, `+ Generate Report` trigger, and the protected immutable original `.docx` archive card.
 - **Cybersecurity Capability Demonstrated:** Versioned, auditable security deliverable management with SHA-256 integrity tracking and separation between newly generated snapshots and historical baseline reports.
 
-### 08 — Sandboxed HTML Report Live Preview
-![08 — Sandboxed HTML Report Live Preview](screenshots/08-report-preview.png)
+### 08 — Archived PDF Preview (Live HTML Re-Render & Integrity Check)
+![08 — Archived PDF Preview (Live HTML Re-Render & Integrity Check)](screenshots/08-report-preview.png)
 
 - **File:** `screenshots/08-report-preview.png` (`1440×900`, Dark shell / print report frame)
-- **Technical Description:** Live unsaved HTML snapshot rendered directly from current SQLite records inside a script-disabled `<iframe sandbox="">` modal, displaying the executive cover page with assessment reference `ASM-JUICE-001`.
-- **Cybersecurity Capability Demonstrated:** Safe in-app preview of untrusted/dynamic HTML report output using strict Content Security Policy, HTML/CSS escaping, and iframe sandboxing alongside print-ready A4 layout.
+- **Technical Description:** Preview modal for an archived PDF (`RPT-7BAA16AF · ASM-JUICE-001 · v1.0`, `1.33 MB`) displaying the SHA-256 digest (`dba0149fe611bd56e15f916d361dc8b07192e898b4531a9ce806909699f25dd6`), green **Verified** on-disk integrity banner returned by `Verify Integrity`, the outer modal amber warning (**Live Re-Render — Not an Immutable Historical Snapshot**), and the inner amber warning banner inside the script-disabled `<iframe sandbox="">` (`?mode=html`).
+- **Cybersecurity Capability Demonstrated:** Honest distinction between immutable SHA-256-verified archived PDFs and live HTML re-renders from current SQLite data, paired with strict Content Security Policy (`HTML_PREVIEW_CSP`), `X-Frame-Options: SAMEORIGIN`, HTML/CSS escaping, and iframe sandboxing.
 
 ---
 
