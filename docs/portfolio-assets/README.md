@@ -1,33 +1,32 @@
-# Portfolio Assets & Screenshot Plan
+# Portfolio Assets & Verified Screenshot Inventory
 
-> **Honest Status Notice:** Browser automation (Playwright) is intentionally postponed in this environment, so **no application UI screenshots have been captured yet** and **none have been fabricated**. Only the original five preserved OWASP Juice Shop / SQL demonstration lab screenshots exist in `evidence/`.
+All **11 application UI screenshots** below were captured from a live local SentinelX instance (`http://127.0.0.1:3000/`) using real headless Chromium (`playwright-cli` v0.1.22) and visually inspected. Original lab evidence screenshots remain separately preserved in `evidence/`.
 
-This directory (`docs/portfolio-assets/`) is reserved for manual, verified UI screenshots captured from a live local instance (`http://localhost:3000`) before submitting postgraduate applications or sharing the repository publicly.
-
----
-
-## Required Screenshot Checklist
-
-| # | Filename | View / State | Theme | Recommended Viewport | Status |
-| --- | --- | --- | --- | --- | --- |
-| 1 | `01-main-dashboard-dark.png` | Main Dashboard (`#overview`) showing live KPI metrics, SVG severity ring, remediation bars, and activity log | Dark | `1440×900` | Pending manual capture |
-| 2 | `02-assessment-details.png` | Assessments view with `ASM-JUICE-001` detail modal open (scope, authorization status, linked findings) | Dark | `1440×900` | Pending manual capture |
-| 3 | `03-findings-dashboard.png` | Findings view showing `F-01` (`Provisional`), `T-02` (`Not Demonstrated`), search/filter toolbar, and status badges | Dark | `1440×900` | Pending manual capture |
-| 4 | `04-cvss-calculator.png` | Tools → FIRST CVSS v3.1 Base Score Calculator with a sample vector parsed and score/severity ring displayed | Dark | `1440×900` | Pending manual capture |
-| 5 | `05-evidence-vault.png` | Evidence Vault grid displaying `EV-ORIG-01..05`, MIME tags, SHA-256 digests, and Verify Integrity button | Dark | `1440×900` | Pending manual capture |
-| 6 | `06-retesting-center.png` | Retesting Center showing summary metrics and before/after comparison layout (use a clearly labeled sample/test record if demonstrating a completed retest) | Dark | `1440×900` | Pending manual capture |
-| 7 | `07-reports-dashboard.png` | Reports dashboard showing generated PDF/HTML report history, version labels, SHA-256 status, and preserved `.docx` card | Dark | `1440×900` | Pending manual capture |
-| 8 | `08-pdf-report-preview.png` | Saved PDF report open in a PDF viewer (cover page or detailed finding + evidence appendix page) alongside/or the sandboxed HTML preview modal | Light / Print | `1440×900` | Pending manual capture |
-| 9 | `09-light-theme-dashboard.png` | Main Dashboard toggled to **Light theme** demonstrating translucent frosted Fluid Glass surfaces | Light | `1440×900` | Pending manual capture |
-| 10 | `10-dark-theme-mobile.png` | Responsive **Dark theme** mobile layout (`390×844`) showing floating bottom dock and stacked cards | Dark | `390×844` | Pending manual capture |
+See [`docs/BROWSER_QA_REPORT.md`](../BROWSER_QA_REPORT.md) for the full executed QA test matrix, CSP/accessibility checks, defects fixed, and known limitations.
 
 ---
 
-## Manual Capture Guidelines
+## Verified Screenshot Inventory (`docs/portfolio-assets/screenshots/`)
 
-1. Start SentinelX locally (`npm ci && npm start`) and open `http://localhost:3000` in a Chromium/Firefox browser.
-2. Hide browser bookmarks/personal extensions so captures stay clean and focused.
-3. For screenshots containing synthetic demo findings or retests (e.g., `06-retesting-center.png`, `07-reports-dashboard.png`), clearly label them as *"Demo"* records and **do not** mix them with `ASM-JUICE-001` original findings (`F-01`, `T-02`).
-4. Ensure no private hostnames, personal tokens, or sensitive paths appear in captured screenshots.
-5. Save captures as optimized PNG files directly into `docs/portfolio-assets/` using the filenames listed above, then update the **Screenshots** section in root `README.md`.
-6. Optional: export a sample rendered PDF from the Reports tab of `ASM-JUICE-001` into `docs/portfolio-assets/sample-ASM-JUICE-001-report.pdf` for quick reviewer access without committing runtime `data/`.
+| # | Filename | View / State | Theme | Viewport | Status |
+| - | -------- | ------------ | ----- | -------- | ------ |
+| 1 | `screenshots/01-dashboard-dark.png` | Main Dashboard (`#overview`) showing live KPI metrics, SVG severity ring, remediation bars, aligned Recent Activity button, and no hidden error bar | Dark | `1440×900` (full page) | Verified & inspected |
+| 2 | `screenshots/02-assessment-details.png` | Assessments view with `ASM-JUICE-001` detail modal open (scope, authorization status, linked findings) | Dark | `1440×900` | Verified & inspected |
+| 3 | `screenshots/03-findings-dashboard.png` | Findings view showing `F-01` (`Provisional`), `T-02` (`Not Demonstrated`), and single-row search/filter toolbar | Dark | `1440×900` (full page) | Verified & inspected |
+| 4 | `screenshots/04-evidence-vault.png` | Evidence Vault grid displaying all 5 immutable originals (`EV-ORIG-01..05`), MIME tags, SHA-256 digests, and Inspect/Download actions | Dark | `1440×900` (full page) | Verified & inspected |
+| 5 | `screenshots/05-retesting-center.png` | Retesting Center showing summary metrics and honest empty baseline state | Dark | `1440×900` (full page) | Verified & inspected |
+| 6 | `screenshots/06-reports-dashboard.png` | Reports Dashboard with right-aligned action buttons, single-row filter bar, and preserved original `.docx` card | Dark | `1440×900` (full page) | Verified & inspected |
+| 7 | `screenshots/07-report-preview.png` | Sandboxed HTML Report Live Preview modal (`iframe[sandbox=""]` loaded via CSP-scoped `GET /api/v1/reports/preview`) showing dark executive cover page after striping/CSP fixes | Dark shell / Print report | `1440×900` | Verified & inspected |
+| 8 | `screenshots/08-cvss-calculator.png` | Tools → FIRST CVSS v3.1 Base Score Calculator with live vector, score orb, weights, and manual review note | Dark | `1440×900` (full page) | Verified & inspected |
+| 9 | `screenshots/09-dashboard-light.png` | Main Dashboard toggled to **Light theme** demonstrating translucent frosted Fluid Glass surfaces | Light | `1440×900` (full page) | Verified & inspected |
+| 10 | `screenshots/10-tablet-dashboard.png` | Responsive **Dark theme** tablet layout with zero horizontal overflow | Dark | `768×1024` (full page) | Verified & inspected |
+| 11 | `screenshots/11-mobile-dashboard-dark.png` | Responsive **Dark theme** mobile layout with zero horizontal overflow and all 8 bottom dock buttons fitting cleanly | Dark | `390×844` (full page) | Verified & inspected |
+
+---
+
+## Capture & Hygiene Notes
+
+- No screenshots were fabricated or mocked; every capture comes directly from the running Express + SQLite SentinelX workspace.
+- In full-page captures (`10-tablet-dashboard.png`, `11-mobile-dashboard-dark.png`), Chromium stitches the `position: fixed` bottom dock at the initial viewport height rather than the document footer.
+- `09-dashboard-light.png`, `10-tablet-dashboard.png`, and `11-mobile-dashboard-dark.png` show two transient `RPT-84E7DA23` audit log entries from the live generate/verify/delete QA test run (removed from `data/sentinelx.db` afterward so the runtime database remains at the clean seeded baseline).
+- Temporary `.playwright-cli/` artifacts are removed after QA so only genuine documentation and PNG screenshots remain in `docs/portfolio-assets/`.

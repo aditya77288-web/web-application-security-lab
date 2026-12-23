@@ -497,6 +497,9 @@ export function generateReportHtml(data) {
     border-collapse: collapse;
     margin: 0;
   }
+  .cover-meta-grid tbody tr:nth-child(even) {
+    background: transparent;
+  }
   .cover-meta-grid td {
     border: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.12);
