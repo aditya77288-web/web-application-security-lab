@@ -42,59 +42,85 @@ export function parseMultipartUpload(req, maxFileBytes) {
     const maxTotalBytes = maxFileBytes + MAX_METADATA_OVERHEAD;
     const declaredLength = Number(req.headers['content-length']);
     if (Number.isFinite(declaredLength) && declaredLength > maxTotalBytes) {
-      return reject(
-        new AppError(
-          413,
-          'FILE_TOO_LARGE',
-          `Upload exceeds maximum allowed size (${Math.round(maxFileBytes / (1024 * 1024))} MB)`
-        )
+      const err = new AppError(
+        413,
+        'FILE_TOO_LARGE',
+        `Upload exceeds maximum allowed size (${Math.round(maxFileBytes / (1024 * 1024))} MB)`
       );
+      err.closeConnection = true;
+      req.pause();
+      return reject(err);
     }
 
     const chunks = [];
     let totalBytes = 0;
-    let aborted = false;
+    let settled = false;
 
-    const fail = (err) => {
-      if (aborted) return;
-      aborted = true;
+    const cleanupListeners = () => {
+      req.off('data', onData);
+      req.off('error', onError);
+      req.off('aborted', onAborted);
+      req.off('close', onClose);
+      req.off('end', onEnd);
+    };
+
+    const fail = (err, { closeConnection = false } = {}) => {
+      if (settled) return;
+      settled = true;
+      cleanupListeners();
+      chunks.length = 0;
+      req.unpipe?.();
       req.pause();
+      if (closeConnection && err && typeof err === 'object') {
+        err.closeConnection = true;
+      }
       reject(err);
     };
 
-    req.on('data', (chunk) => {
-      if (aborted) return;
+    const onData = (chunk) => {
+      if (settled) return;
       totalBytes += chunk.length;
       if (totalBytes > maxTotalBytes) {
-        return fail(
+        fail(
           new AppError(
             413,
             'FILE_TOO_LARGE',
             `Upload exceeds maximum allowed size (${Math.round(maxFileBytes / (1024 * 1024))} MB)`
-          )
+          ),
+          { closeConnection: true }
         );
+        return;
       }
       chunks.push(chunk);
-    });
+    };
 
-    req.on('error', () => {
-      fail(new AppError(400, 'UPLOAD_STREAM_ERROR', 'Error reading uploaded payload'));
-    });
+    const onError = () => {
+      fail(new AppError(400, 'UPLOAD_STREAM_ERROR', 'Error reading uploaded payload'), {
+        closeConnection: true,
+      });
+    };
 
-    req.on('aborted', () => {
-      fail(new AppError(400, 'UPLOAD_ABORTED', 'Upload was aborted before completion'));
-    });
+    const onAborted = () => {
+      fail(new AppError(400, 'UPLOAD_ABORTED', 'Upload was aborted before completion'), {
+        closeConnection: true,
+      });
+    };
 
-    req.on('close', () => {
-      if (!aborted && !req.complete) {
-        fail(new AppError(400, 'UPLOAD_INCOMPLETE', 'Upload connection closed before completion'));
+    const onClose = () => {
+      if (!settled && !req.complete) {
+        fail(new AppError(400, 'UPLOAD_INCOMPLETE', 'Upload connection closed before completion'), {
+          closeConnection: true,
+        });
       }
-    });
+    };
 
-    req.on('end', () => {
-      if (aborted) return;
+    const onEnd = () => {
+      if (settled) return;
+      settled = true;
+      cleanupListeners();
       try {
         const body = Buffer.concat(chunks);
+        chunks.length = 0;
         const delimiter = Buffer.from(`--${boundary}`);
         const fields = Object.create(null);
         let file = null;
@@ -141,11 +167,15 @@ export function parseMultipartUpload(req, maxFileBytes) {
           const headerText = body.subarray(headerStart, headerEnd).toString('utf8');
           const content = body.subarray(headerEnd + HEADER_DELIMITER.length, contentEnd);
 
-          const headers = {};
+          const headers = Object.create(null);
           for (const line of headerText.split('\r\n')) {
             const sep = line.indexOf(':');
             if (sep > 0) {
-              headers[line.slice(0, sep).trim().toLowerCase()] = line.slice(sep + 1).trim();
+              const name = line.slice(0, sep).trim().toLowerCase();
+              if (name === '__proto__' || name === 'constructor' || name === 'prototype') {
+                throw new AppError(400, 'INVALID_MULTIPART', 'Disallowed multipart header name');
+              }
+              headers[name] = line.slice(sep + 1).trim();
             }
           }
 
@@ -192,8 +222,15 @@ export function parseMultipartUpload(req, maxFileBytes) {
 
         resolve({ fields, file });
       } catch (err) {
+        chunks.length = 0;
         reject(err instanceof AppError ? err : new AppError(400, 'INVALID_MULTIPART', 'Invalid upload payload'));
       }
-    });
+    };
+
+    req.on('data', onData);
+    req.on('error', onError);
+    req.on('aborted', onAborted);
+    req.on('close', onClose);
+    req.on('end', onEnd);
   });
 }

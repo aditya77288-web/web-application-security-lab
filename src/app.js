@@ -1,4 +1,5 @@
 import express from 'express';
+import { isIP } from 'node:net';
 import path from 'node:path';
 import { getGeneratedReportsDir, getVaultDir, PUBLIC_DIR } from './config/paths.js';
 import { errorHandler, notFoundApiHandler } from './middleware/errorHandler.js';
@@ -16,14 +17,80 @@ import { createRetestsRouter } from './routes/retests.js';
 import { sqlDemoRouter } from './routes/sqlDemo.js';
 import { createStore } from './services/store.js';
 
+const NAMED_PROXY_RANGES = new Set(['loopback', 'linklocal', 'uniquelocal']);
+const MAX_TRUSTED_PROXY_HOPS = 10;
+
+function isValidIpOrCidr(entry) {
+  if (!entry) return false;
+  if (NAMED_PROXY_RANGES.has(entry)) return true;
+  const slashIdx = entry.indexOf('/');
+  if (slashIdx === -1) {
+    return isIP(entry) !== 0;
+  }
+  const ipPart = entry.slice(0, slashIdx);
+  const prefixPart = entry.slice(slashIdx + 1);
+  const version = isIP(ipPart);
+  if (version === 0 || !/^\d+$/.test(prefixPart)) return false;
+  const prefix = Number(prefixPart);
+  return version === 4 ? prefix >= 0 && prefix <= 32 : prefix >= 0 && prefix <= 128;
+}
+
+export function resolveTrustProxy(rawValue) {
+  if (rawValue === undefined || rawValue === null || rawValue === false) {
+    return false;
+  }
+  if (rawValue === true) {
+    throw new Error('TRUST_PROXY=true is unsafe and disallowed; specify false, loopback, a hop count (0-10), or an IP/CIDR allowlist.');
+  }
+  if (typeof rawValue === 'number') {
+    if (!Number.isInteger(rawValue) || rawValue < 0 || rawValue > MAX_TRUSTED_PROXY_HOPS) {
+      throw new Error(`Invalid TRUST_PROXY hop count: ${rawValue}. Expected an integer between 0 and ${MAX_TRUSTED_PROXY_HOPS}.`);
+    }
+    return rawValue === 0 ? false : rawValue;
+  }
+  if (typeof rawValue !== 'string') {
+    throw new Error('Invalid TRUST_PROXY configuration value.');
+  }
+
+  const normalized = rawValue.trim().toLowerCase();
+  if (!normalized || normalized === 'false' || normalized === '0' || normalized === 'off') {
+    return false;
+  }
+  if (normalized === 'true') {
+    throw new Error('TRUST_PROXY=true is unsafe and disallowed; specify false, loopback, a hop count (0-10), or an IP/CIDR allowlist.');
+  }
+  if (/^\d+$/.test(normalized)) {
+    const hops = Number(normalized);
+    if (!Number.isInteger(hops) || hops < 0 || hops > MAX_TRUSTED_PROXY_HOPS) {
+      throw new Error(`Invalid TRUST_PROXY hop count: ${rawValue}. Expected an integer between 0 and ${MAX_TRUSTED_PROXY_HOPS}.`);
+    }
+    return hops === 0 ? false : hops;
+  }
+  if (NAMED_PROXY_RANGES.has(normalized)) {
+    return normalized;
+  }
+
+  const entries = rawValue
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+  if (entries.length === 0 || !entries.every(isValidIpOrCidr)) {
+    throw new Error(`Invalid TRUST_PROXY allowlist: "${rawValue}". Use false, loopback, linklocal, uniquelocal, a hop count (0-10), or comma-separated IP/CIDR values.`);
+  }
+  return entries.join(', ');
+}
+
 export function createApp(options = {}) {
   const store = options.store || createStore(options.dbPath);
   const vaultDir = options.vaultDir || getVaultDir();
   const reportsDir = options.reportsDir || getGeneratedReportsDir();
+  const trustProxy = resolveTrustProxy(
+    Object.hasOwn(options, 'trustProxy') ? options.trustProxy : process.env.TRUST_PROXY
+  );
 
   const app = express();
   app.disable('x-powered-by');
-  app.set('trust proxy', 1);
+  app.set('trust proxy', trustProxy);
   app.locals.store = store;
   app.locals.vaultDir = vaultDir;
   app.locals.reportsDir = reportsDir;

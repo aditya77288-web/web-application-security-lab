@@ -25,6 +25,9 @@ export function errorHandler(err, req, res, next) {
   }
 
   if (err?.statusCode && Number.isInteger(err.statusCode) && err.expose) {
+    if (err.closeConnection === true) {
+      res.setHeader('Connection', 'close');
+    }
     return res.status(err.statusCode).json({
       error: err.message,
       code: err.code || 'REQUEST_ERROR',

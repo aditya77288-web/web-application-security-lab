@@ -120,6 +120,8 @@ export function openCreateRetestModal({ findings, evidenceItems, reference, pref
     'Policy: A response change alone does not prove remediation. Marking "Successfully Remediated" requires both linked after-test evidence and documented verification details.'
   );
   const errorLine = el('p', 'form-feedback span-full');
+  errorLine.id = 'rt-form-error';
+  errorLine.setAttribute('role', 'alert');
   errorLine.setAttribute('aria-live', 'polite');
 
   form.append(
@@ -150,9 +152,17 @@ export function openCreateRetestModal({ findings, evidenceItems, reference, pref
   const saveBtn = el('button', 'btn btn-luminous btn-sm', 'Save Retest Record');
   saveBtn.type = 'button';
 
+  const clearInvalid = () => {
+    for (const ctrl of [afterEvSelect, verificationInput]) {
+      ctrl.removeAttribute('aria-invalid');
+      ctrl.removeAttribute('aria-describedby');
+    }
+  };
+
   const handleSubmit = async (event) => {
     event?.preventDefault();
     errorLine.textContent = '';
+    clearInvalid();
 
     const payload = {
       findingId: findingSelect.value,
@@ -172,15 +182,24 @@ export function openCreateRetestModal({ findings, evidenceItems, reference, pref
 
     if (payload.retestResult === 'Successfully Remediated') {
       if (!payload.afterEvidenceId) {
-        errorLine.textContent = 'After-test evidence is required to record Successfully Remediated.';
+        errorLine.textContent = 'Error: After-test evidence is required to record Successfully Remediated.';
+        afterEvSelect.setAttribute('aria-invalid', 'true');
+        afterEvSelect.setAttribute('aria-describedby', errorLine.id);
+        afterEvSelect.focus();
         return;
       }
       if (payload.beforeEvidenceId && payload.beforeEvidenceId === payload.afterEvidenceId) {
-        errorLine.textContent = 'After-test evidence must be distinct from before-test evidence.';
+        errorLine.textContent = 'Error: After-test evidence must be distinct from before-test evidence.';
+        afterEvSelect.setAttribute('aria-invalid', 'true');
+        afterEvSelect.setAttribute('aria-describedby', errorLine.id);
+        afterEvSelect.focus();
         return;
       }
       if (payload.verificationDetails.length < 10) {
-        errorLine.textContent = 'Provide at least 10 characters of verification details.';
+        errorLine.textContent = 'Error: Provide at least 10 characters of verification details.';
+        verificationInput.setAttribute('aria-invalid', 'true');
+        verificationInput.setAttribute('aria-describedby', errorLine.id);
+        verificationInput.focus();
         return;
       }
     }
@@ -193,7 +212,7 @@ export function openCreateRetestModal({ findings, evidenceItems, reference, pref
       closeModal();
       await onSaved?.(saved);
     } catch (err) {
-      errorLine.textContent = err?.message || 'Unable to save retest record.';
+      errorLine.textContent = `Error: ${err?.message || 'Unable to save retest record.'}`;
       saveBtn.disabled = false;
       saveBtn.textContent = 'Save Retest Record';
     }

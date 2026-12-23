@@ -68,7 +68,7 @@ Implemented in `src/middleware/validate.js`:
 Implemented in `src/middleware/multipart.js` and `src/services/fileVault.js`:
 
 - **Size limit**: Strict `5 MB` cap (`413 FILE_TOO_LARGE`).
-- **Multipart stream hardening**: Custom zero-dependency streaming parser checks boundary characters, rejects missing/unterminated boundaries, handles aborted/incomplete streams, caps part count at `25`, permits only `1` file per upload, and blocks prototype-pollution field names (`__proto__`, `constructor`, `prototype`).
+- **Multipart stream hardening**: Custom zero-dependency streaming parser checks boundary characters, rejects missing/unterminated boundaries, detaches listeners and frees partial buffers on failure/end, flags rejected oversized/incomplete upload streams with `Connection: close` to prevent keep-alive corruption, caps part count at `25`, permits only `1` file per upload, uses null-prototype header maps, and blocks prototype-pollution field/header names (`__proto__`, `constructor`, `prototype`).
 - **Format allowlist**: Only `PNG`, `JPEG`, `WebP`, UTF-8 `TXT`, and strictly parsed `JSON`.
 - **Anti-spoofing**: Claimed MIME type, filename extension, and raw **magic-byte signature** must agree (`400 MIME_SPOOF_DETECTED`).
 - **Dangerous content blocking**: Rejects HTML, SVG, XML, script/iframe/object/embed tags, Windows PE (`MZ`), ELF, Mach-O, shebang scripts (`#!`), PDF, ZIP/OOXML archives, empty files, non-UTF-8/NUL bytes in text files, and invalid JSON.
@@ -123,7 +123,7 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 | `Cache-Control` | `no-store` on `/api` and `/api/*` |
 | `X-SentinelX-Preview-Mode` | `live-unsaved`, `live-rerender`, or `archived-file` on report preview routes |
 
-*Note:* `Strict-Transport-Security` (HSTS) is intentionally **not** set by the local HTTP server; TLS termination and HSTS must be configured on a reverse proxy if ever deployed over HTTPS. `server.js` binds to loopback **`127.0.0.1`** by default (`process.env.HOST || '127.0.0.1'`); set `HOST=0.0.0.0` only explicitly inside a controlled container environment.
+*Note:* `Strict-Transport-Security` (HSTS) is intentionally **not** set by the local HTTP server; TLS termination and HSTS must be configured on a reverse proxy if ever deployed over HTTPS. `server.js` binds to loopback **`127.0.0.1`** by default (`process.env.HOST || '127.0.0.1'`); set `HOST=0.0.0.0` only explicitly inside a controlled container environment. Express `trust proxy` defaults to **`false`** (`TRUST_PROXY` validated by `resolveTrustProxy()` in `src/app.js`; rejects unconditional `true` and invalid entries) so spoofed `X-Forwarded-*` headers are ignored unless an explicit proxy range/hop count is configured.
 
 ---
 
@@ -151,7 +151,7 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 4. **No antivirus/malware scanning engine**: Upload controls rely on strict allowlisting, magic-byte validation, dangerous-pattern checks, isolation, and sandboxed serving rather than external AV signatures.
 5. **Single-process SQLite**: `node:sqlite` (`DatabaseSync`) emits an `ExperimentalWarning` on Node.js 22.x and is not designed for concurrent multi-node horizontal scaling.
 6. **No independent security audit**: Controls are verified by automated unit/integration tests and code inspection only — not by third-party penetration testing or formal certification.
-7. **Manual assistive-technology & CI visual testing pending**: Real headless Chromium QA (`docs/BROWSER_QA_REPORT.md`) has been completed locally, and all 15 verified portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) have been recaptured post-P1 reflecting the self-hosted `JetBrains Mono` / system sans-serif typography and the live PDF HTML re-render warning banner. Manual screen-reader testing (NVDA/VoiceOver) and CI-integrated Playwright regression checks have not yet been executed.
+7. **Manual assistive-technology & CI visual testing pending**: Real headless Chromium QA (`docs/BROWSER_QA_REPORT.md`) and automated `axe-core`/contrast/keyboard verification (`npm run a11y`: `0` violations across 17 states, `0` contrast failures <4.5:1) have been completed locally, and the 14 affected UI screenshots in [`docs/portfolio-assets/SCREENSHOT_GALLERY.md`](docs/portfolio-assets/SCREENSHOT_GALLERY.md) have been recaptured (`11-security-architecture.png` unchanged). Manual screen-reader testing (NVDA/VoiceOver), formal WCAG certification, and CI-integrated Playwright regression checks have not yet been executed.
 8. **Live PDF HTML re-render**: `GET /api/v1/reports/:id/preview?mode=html` intentionally re-renders HTML from current SQLite data rather than rasterizing the archived PDF; warning banners mark it as non-immutable.
 
 ---

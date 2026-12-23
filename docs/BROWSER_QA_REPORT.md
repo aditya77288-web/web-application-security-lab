@@ -101,3 +101,40 @@ All `11` screenshots in `docs/portfolio-assets/screenshots/` were captured from 
 - **No external Git / CI access:** This container workspace has no `.git` directory (`fatal: not a git repository`), so `git commit` and `git push` cannot be executed here.
 - **Unexecuted browser checks:** Automated screen-reader announcement testing (NVDA/VoiceOver), real PDF viewer rendering of embedded pages inside Chromium's built-in PDF plugin (`07-report-preview.png` shows the HTML preview mode; raw PDF binary endpoint headers and `%PDF-` signature were verified directly via `fetch`), and multi-file upload drag-and-drop simulation were not performed in this pass.
 - **Fixed-position dock in full-page screenshots:** Chromium `fullPage: true` captures render `position: fixed` navigation docks at the initial viewport height rather than pinned to the bottom of the full stitched document.
+
+---
+
+## 6. Addendum — Accessibility & Final Hardening Verification (2026-12-23)
+
+Following the initial 2026-12-22 browser QA pass and P1 hardening, a focused **Accessibility & Final Hardening** verification pass was executed against the live local server using real headless Chromium, `axe-core` `4.14.1` (injected via `context.addInitScript` so strict CSP remained intact), pixel-sampled contrast checks, and Node.js integration tests.
+
+### Automated Results
+- **`npm run lint`:** PASS (`Checked 60 JS files`)
+- **`npm run build`:** PASS (`SentinelX build check passed: 18 required files verified`)
+- **`npm test`:** PASS (`67` tests, `20` suites, `67` pass, `0` fail — includes `6` new regression tests in `tests/final-hardening.test.js`)
+- **`npm audit`:** PASS (`found 0 vulnerabilities`)
+- **`npm run a11y` (`scripts/a11y-check.mjs`):** PASS across **`17`** view/theme/dialog/viewport states:
+  - `axe-core` violations: **`23` state hits (3 rules: `label-content-name-mismatch`, `page-has-heading-one`, `heading-order`) → `0`**
+  - Pixel-sampled contrast failures (`< 4.5:1`): **`13` → `0`** (minimum post-fix ratio: `4.52:1` on `lightTopToggled nav-tab-active`)
+  - Console errors: **`0`** | Failed requests: **`0`** | External requests: **`0`** | Horizontal overflow issues: **`0`**
+
+### Key Measured Contrast Improvements (Before → After)
+- **Dark Top:** `hero-meta-line` `3.36:1 → 8.91:1`, `ring-caption` `2.77:1 → 4.87:1`, `btn-luminous` `4.25:1 → 6.71:1`, `nav-tab-active` `7.7:1 → 8.3:1`
+- **Dark Bottom:** `table-th` `2.95:1 → 6.58:1`, `cell-sub` `3.3:1 → 6.93:1`, `activity-meta` `3.34:1 → 4.9:1`
+- **Light Top (Toggled):** `ring-legend-label` `1.31:1 → 8.04:1`, `ring-caption` `1.46:1 → 5.82:1`, `stat-sub` `3.7:1 → 7.2:1`, `nav-tab-active` `15.99:1 → 4.52:1`
+- **Light Bottom (Toggled):** `cell-sub` `4.48:1 → 6.87:1`, `activity-meta` `4.23:1 → 6.01:1`
+- **Mobile Dock (`390×844`):** Light inactive `1.69:1 → 10.11:1`, Light active `1.62:1 → 13.35:1`, Dark inactive `5.53:1 → 13.1:1`
+
+### Keyboard, Dialog, Form & Motion Checks
+- **Skip link:** `#workspace-main` (`tabindex="-1"`).
+- **ARIA tablist / tabpanel:** ArrowRight switches Tools tab (`#tools-tab-sql`, `aria-selected="true"`, panel labelled by `#tools-tab-sql`).
+- **View navigation & live announcer:** Navigating sets `aria-current="page"`, moves focus to the view `<h1>` (`"Vulnerability Intelligence"`), and updates `#view-announcer` (live Chromium probe confirmed `"Vulnerability Findings view"` after the `requestAnimationFrame` update).
+- **Dialogs & validation:** Opening `+ New Finding` links `aria-describedby="modal-subtitle"`, places initial focus on `#fnd-assessment`, traps Tab focus inside the modal, reports invalid submission with `aria-invalid="true"`, `aria-describedby="fnd-form-error"`, `role="alert"`, `"Error: "` prefix, and focus moved to `#fnd-title`, then closes on `Escape` and restores focus to `+ New Finding`.
+- **Reduced motion:** `prefers-reduced-motion: reduce` resolves active animation to `none`.
+
+### Remaining Limitations
+- **Manual screen-reader testing (NVDA / VoiceOver):** **PENDING** (not yet executed manually).
+- **No formal WCAG certification:** Automated `axe-core` and pixel-sampling results reduce defects but do not constitute formal WCAG 2.1/2.2 AA certification.
+- **Screenshot refresh:** 14 of 15 portfolio screenshots in `docs/portfolio-assets/screenshots/` were recaptured post-hardening and visually inspected; `11-security-architecture.png` remains unchanged. See [`docs/portfolio-assets/README.md`](portfolio-assets/README.md).
+- **Git access:** This container has no `.git` repository (`fatal: not a git repository`), so no commit or push was performed.
+

@@ -56,6 +56,7 @@ export function renderSqlLabView(container, baselineData) {
   const label = el('label', '', 'Test username input');
   label.htmlFor = 'sql-username-input';
   const charCount = el('span', 'char-count', '0 / 200');
+  charCount.id = 'sql-char-count';
   labelRow.append(label, charCount);
 
   const inputRow = el('div', 'input-action-row');
@@ -67,12 +68,15 @@ export function renderSqlLabView(container, baselineData) {
   input.value = "' OR '1'='1' --";
   input.placeholder = 'Enter a username or SQL-like string';
   input.autocomplete = 'off';
+  input.setAttribute('aria-describedby', 'sql-char-count sql-feedback');
 
   const submitBtn = el('button', 'btn btn-luminous', 'Run Comparison');
   submitBtn.type = 'submit';
   inputRow.append(input, submitBtn);
 
   const feedback = el('p', 'form-feedback');
+  feedback.id = 'sql-feedback';
+  feedback.setAttribute('role', 'alert');
   feedback.setAttribute('aria-live', 'polite');
 
   const presets = el('div', 'preset-row');
@@ -103,8 +107,11 @@ export function renderSqlLabView(container, baselineData) {
 
   const executeComparison = async (value) => {
     feedback.textContent = '';
+    input.removeAttribute('aria-invalid');
     if (value.length > 200) {
-      feedback.textContent = 'Input must be 200 characters or fewer.';
+      feedback.textContent = 'Error: Input must be 200 characters or fewer.';
+      input.setAttribute('aria-invalid', 'true');
+      input.focus();
       return;
     }
 
@@ -117,7 +124,8 @@ export function renderSqlLabView(container, baselineData) {
         buildQueryCard('Safe query', data.safe, 'safe')
       );
     } catch (err) {
-      feedback.textContent = err.message || 'Unable to run comparison.';
+      feedback.textContent = `Error: ${err.message || 'Unable to run comparison.'}`;
+      input.setAttribute('aria-invalid', 'true');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Run Comparison';

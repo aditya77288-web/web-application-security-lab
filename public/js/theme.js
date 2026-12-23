@@ -63,10 +63,19 @@ export function initThemeToggle(buttonEl, onChange) {
   syncButton();
 
   buttonEl.addEventListener('click', () => {
+    const root = document.documentElement;
+    root.classList.add('is-theme-switching');
     current = nextTheme(current);
     applyTheme(current);
     persistTheme(current);
     syncButton();
+    // Force style recalc so inherited glass text updates cleanly before transitions re-enable
+    void root.offsetHeight;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        root.classList.remove('is-theme-switching');
+      });
+    });
     if (typeof onChange === 'function') {
       onChange(current);
     }

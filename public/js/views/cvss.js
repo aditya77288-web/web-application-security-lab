@@ -133,6 +133,8 @@ export function renderCvssView(container, actions = {}) {
   }
 
   const errorLine = el('p', 'form-feedback mt-sm');
+  errorLine.id = 'cvss-vector-error';
+  errorLine.setAttribute('role', 'alert');
   errorLine.setAttribute('aria-live', 'polite');
 
   headerPanel.append(parseRow, presetsRow, errorLine);
@@ -146,9 +148,14 @@ export function renderCvssView(container, actions = {}) {
 
   for (const group of METRIC_GROUPS) {
     const row = el('div', 'cvss-group');
+    const titleId = `cvss-group-${group.key.toLowerCase()}`;
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-labelledby', titleId);
     const labelWrap = el('div', 'cvss-group-label');
+    const groupTitle = el('span', 'cvss-group-title', group.title);
+    groupTitle.id = titleId;
     labelWrap.append(
-      el('span', 'cvss-group-title', group.title),
+      groupTitle,
       el('span', 'cvss-group-code', group.key)
     );
 
@@ -258,11 +265,15 @@ export function renderCvssView(container, actions = {}) {
 
   async function runCalculation(input) {
     errorLine.textContent = '';
+    vectorInput.removeAttribute('aria-invalid');
+    vectorInput.removeAttribute('aria-describedby');
     try {
       const result = await calculateCvss(input);
       renderResult(result);
     } catch (err) {
-      errorLine.textContent = err?.message || 'Invalid CVSS 3.1 vector or metrics.';
+      errorLine.textContent = `Error: ${err?.message || 'Invalid CVSS 3.1 vector or metrics.'}`;
+      vectorInput.setAttribute('aria-invalid', 'true');
+      vectorInput.setAttribute('aria-describedby', errorLine.id);
       showToast('CVSS calculation failed', 'error');
     }
   }
@@ -270,7 +281,10 @@ export function renderCvssView(container, actions = {}) {
   parseBtn.addEventListener('click', () => {
     const raw = vectorInput.value.trim();
     if (!raw) {
-      errorLine.textContent = 'Enter a CVSS:3.1/... vector string to parse.';
+      errorLine.textContent = 'Error: Enter a CVSS:3.1/... vector string to parse.';
+      vectorInput.setAttribute('aria-invalid', 'true');
+      vectorInput.setAttribute('aria-describedby', errorLine.id);
+      vectorInput.focus();
       return;
     }
     runCalculation(raw);

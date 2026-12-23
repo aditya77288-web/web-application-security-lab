@@ -5,6 +5,7 @@ export function showToast(message, kind = 'info') {
   if (!region) return;
 
   const toast = el('div', `toast${kind === 'error' ? ' is-error' : ''}`, message);
+  toast.setAttribute('role', kind === 'error' ? 'alert' : 'status');
   region.append(toast);
 
   setTimeout(() => {

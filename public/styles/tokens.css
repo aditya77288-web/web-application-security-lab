@@ -45,9 +45,9 @@
   );
   --glass-fill-island: linear-gradient(
     135deg,
-    rgba(20, 31, 60, 0.72) 0%,
-    rgba(12, 20, 42, 0.62) 55%,
-    rgba(30, 24, 68, 0.68) 100%
+    rgba(20, 31, 60, 0.84) 0%,
+    rgba(12, 20, 42, 0.78) 55%,
+    rgba(30, 24, 68, 0.82) 100%
   );
   --glass-fill-soft: rgba(255, 255, 255, 0.055);
   --glass-fill-hover: rgba(255, 255, 255, 0.1);
@@ -67,14 +67,14 @@
 
   /* Typography */
   --text-primary: #f2f6ff;
-  --text-secondary: #b6c5e0;
-  --text-muted: #8498ba;
+  --text-secondary: #d8e2f3;
+  --text-muted: #bccbe3;
 
   /* Luminous refraction accents */
-  --accent-start: #6366f1;
-  --accent-mid: #3b82f6;
-  --accent-end: #06b6d4;
-  --accent-text: #7dd3fc;
+  --accent-start: #4f46e5;
+  --accent-mid: #1d4ed8;
+  --accent-end: #0e7490;
+  --accent-text: #8cdbff;
   --accent-soft: rgba(99, 102, 241, 0.22);
   --accent-glow: 0 12px 30px -10px rgba(59, 130, 246, 0.65);
   --focus-ring: rgba(125, 211, 252, 0.65);
@@ -165,8 +165,8 @@
 
   /* Typography */
   --text-primary: #0f1d36;
-  --text-secondary: #374d72;
-  --text-muted: #566c91;
+  --text-secondary: #283c5f;
+  --text-muted: #3b5074;
 
   /* Luminous refraction accents */
   --accent-start: #4f46e5;

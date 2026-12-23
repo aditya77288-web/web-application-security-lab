@@ -2,6 +2,7 @@ import { clear, el } from './dom.js';
 
 let initialized = false;
 let currentOnClose = null;
+let lastFocusedEl = null;
 
 function getElements() {
   return {
@@ -14,6 +15,47 @@ function getElements() {
   };
 }
 
+function getFocusableElements(container) {
+  return Array.from(
+    container.querySelectorAll(
+      'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])'
+    )
+  ).filter((node) => {
+    if (node.hidden) return false;
+    const style = window.getComputedStyle(node);
+    return style.display !== 'none' && style.visibility !== 'hidden';
+  });
+}
+
+function restoreFocus() {
+  const target = lastFocusedEl;
+  lastFocusedEl = null;
+  if (target && target.isConnected && typeof target.focus === 'function') {
+    target.focus();
+  }
+}
+
+export function trapFocusInDialog(dialog, event) {
+  if (event.key !== 'Tab') return;
+  const focusables = getFocusableElements(dialog);
+  if (focusables.length === 0) {
+    event.preventDefault();
+    return;
+  }
+  const first = focusables[0];
+  const last = focusables[focusables.length - 1];
+  const active = document.activeElement;
+  if (event.shiftKey) {
+    if (active === first || !dialog.contains(active)) {
+      event.preventDefault();
+      last.focus();
+    }
+  } else if (active === last || !dialog.contains(active)) {
+    event.preventDefault();
+    first.focus();
+  }
+}
+
 export function initModal() {
   if (initialized) return;
   const { dialog, closeBtn } = getElements();
@@ -23,12 +65,14 @@ export function initModal() {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) closeModal();
   });
+  dialog.addEventListener('keydown', (event) => trapFocusInDialog(dialog, event));
   dialog.addEventListener('cancel', () => {
     if (currentOnClose) {
       const cb = currentOnClose;
       currentOnClose = null;
       cb();
     }
+    requestAnimationFrame(restoreFocus);
   });
 
   initialized = true;
@@ -43,8 +87,12 @@ export function openModal({
   onClose = null,
 }) {
   initModal();
-  const { dialog, title: titleEl, subtitle: subEl, body, footer } = getElements();
+  const { dialog, title: titleEl, subtitle: subEl, body, footer, closeBtn } = getElements();
   if (!dialog) return;
+
+  if (!dialog.open && document.activeElement instanceof HTMLElement) {
+    lastFocusedEl = document.activeElement;
+  }
 
   dialog.classList.remove('modal-compact', 'modal-wide');
   if (size === 'compact') dialog.classList.add('modal-compact');
@@ -53,6 +101,11 @@ export function openModal({
   titleEl.textContent = title;
   subEl.textContent = subtitle;
   subEl.hidden = !subtitle;
+  if (subtitle) {
+    dialog.setAttribute('aria-describedby', 'modal-subtitle');
+  } else {
+    dialog.removeAttribute('aria-describedby');
+  }
 
   clear(body);
   for (const node of bodyNodes) {
@@ -70,6 +123,13 @@ export function openModal({
     dialog.showModal();
   }
   body.scrollTop = 0;
+  // Move initial focus cleanly to the first interactive control inside body, or close button
+  const firstBodyControl = getFocusableElements(body)[0];
+  if (firstBodyControl) {
+    firstBodyControl.focus();
+  } else {
+    closeBtn.focus();
+  }
 }
 
 export function closeModal() {
@@ -83,6 +143,7 @@ export function closeModal() {
     currentOnClose = null;
     cb();
   }
+  restoreFocus();
 }
 
 export function openConfirmModal({
@@ -103,6 +164,8 @@ export function openConfirmModal({
     bodyNodes.push(el('div', 'notice-strip', warning));
   }
   const errorLine = el('p', 'form-feedback');
+  errorLine.id = 'confirm-modal-error';
+  errorLine.setAttribute('role', 'alert');
   errorLine.setAttribute('aria-live', 'polite');
   bodyNodes.push(errorLine);
 

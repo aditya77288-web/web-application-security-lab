@@ -10,7 +10,7 @@ import {
   requestJson,
 } from './api.js';
 import { clear, el, renderSkeletons } from './dom.js';
-import { initModal } from './modal.js';
+import { initModal, trapFocusInDialog } from './modal.js';
 import { initThemeToggle } from './theme.js';
 import { copyText, showToast } from './toast.js';
 import { renderArchiveView } from './views/archive.js';
@@ -71,7 +71,7 @@ function updateNavLens() {
   lens.style.transform = `translate3d(${activeTab.offsetLeft}px, 0, 0)`;
 }
 
-function navigate(rawViewId) {
+function navigate(rawViewId, { focusView = false } = {}) {
   let viewId = rawViewId;
   // Back-compat aliases for direct navigation into grouped Tools tabs
   if (rawViewId === 'cvss') {
@@ -88,21 +88,45 @@ function navigate(rawViewId) {
   document.querySelectorAll('.nav-tab').forEach((btn) => {
     const isCurrent = btn.dataset.view === viewId;
     btn.classList.toggle('is-active', isCurrent);
-    btn.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+    if (isCurrent) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
 
   document.querySelectorAll('.dock-btn').forEach((btn) => {
     const isCurrent = btn.dataset.view === viewId;
     btn.classList.toggle('is-active', isCurrent);
-    btn.setAttribute('aria-current', isCurrent ? 'page' : 'false');
+    if (isCurrent) btn.setAttribute('aria-current', 'page');
+    else btn.removeAttribute('aria-current');
   });
 
+  let activePanel = null;
   document.querySelectorAll('.view-panel').forEach((panel) => {
-    panel.classList.toggle('is-active', panel.id === `view-${viewId}`);
+    const isActive = panel.id === `view-${viewId}`;
+    panel.classList.toggle('is-active', isActive);
+    if (isActive) activePanel = panel;
   });
 
   updateNavLens();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  const viewLabel = activePanel?.getAttribute('aria-label') || viewId;
+  const announcer = document.getElementById('view-announcer');
+  if (announcer) {
+    announcer.textContent = '';
+    requestAnimationFrame(() => {
+      announcer.textContent = `${viewLabel} view`;
+    });
+  }
+
+  if (focusView && activePanel) {
+    const heading = activePanel.querySelector('h1');
+    if (heading) {
+      heading.setAttribute('tabindex', '-1');
+      heading.focus({ preventScroll: true });
+    } else {
+      document.getElementById('workspace-main')?.focus({ preventScroll: true });
+    }
+  }
 }
 
 function setupPointerRefraction() {
@@ -130,6 +154,15 @@ function setupLightbox() {
   const prevBtn = document.getElementById('lightbox-prev');
   const nextBtn = document.getElementById('lightbox-next');
   const copyHashBtn = document.getElementById('lightbox-copy-hash');
+  let lightboxTrigger = null;
+
+  const restoreLightboxFocus = () => {
+    const target = lightboxTrigger;
+    lightboxTrigger = null;
+    if (target && target.isConnected && typeof target.focus === 'function') {
+      target.focus();
+    }
+  };
 
   const showAt = (index) => {
     if (state.evidenceItems.length === 0) return;
@@ -148,11 +181,20 @@ function setupLightbox() {
       : 'SHA-256 unavailable';
     copyHashBtn.hidden = !item.sha256;
     if (!dialog.open) {
+      if (document.activeElement instanceof HTMLElement) {
+        lightboxTrigger = document.activeElement;
+      }
       dialog.showModal();
+      closeBtn.focus();
     }
   };
 
-  closeBtn.addEventListener('click', () => dialog.close());
+  const closeLightbox = () => {
+    if (dialog.open) dialog.close();
+    restoreLightboxFocus();
+  };
+
+  closeBtn.addEventListener('click', closeLightbox);
   prevBtn.addEventListener('click', () => showAt(state.lightboxIndex - 1));
   nextBtn.addEventListener('click', () => showAt(state.lightboxIndex + 1));
   copyHashBtn.addEventListener('click', () => {
@@ -161,10 +203,14 @@ function setupLightbox() {
   });
 
   dialog.addEventListener('click', (event) => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) closeLightbox();
+  });
+  dialog.addEventListener('cancel', () => {
+    requestAnimationFrame(restoreLightboxFocus);
   });
 
   dialog.addEventListener('keydown', (event) => {
+    trapFocusInDialog(dialog, event);
     if (event.key === 'ArrowLeft') showAt(state.lightboxIndex - 1);
     if (event.key === 'ArrowRight') showAt(state.lightboxIndex + 1);
   });
@@ -403,13 +449,13 @@ function init() {
   initModal();
 
   document.querySelectorAll('.nav-tab, .dock-btn').forEach((btn) => {
-    btn.addEventListener('click', () => navigate(btn.dataset.view));
+    btn.addEventListener('click', () => navigate(btn.dataset.view, { focusView: true }));
   });
 
   document.querySelectorAll('[data-view-link]').forEach((link) => {
     link.addEventListener('click', (event) => {
       event.preventDefault();
-      navigate(link.dataset.viewLink);
+      navigate(link.dataset.viewLink, { focusView: true });
     });
   });
 

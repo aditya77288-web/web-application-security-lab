@@ -19,9 +19,12 @@ export function formatBytes(bytes) {
 }
 
 export function renderSkeletons(container, count = 2) {
-  const items = [];
+  const wrap = el('div');
+  wrap.setAttribute('role', 'status');
+  wrap.setAttribute('aria-busy', 'true');
+  wrap.append(el('span', 'sr-only', 'Loading workspace...'));
   for (let i = 0; i < count; i += 1) {
-    items.push(el('div', 'skeleton'));
+    wrap.append(el('div', 'skeleton'));
   }
-  container.replaceChildren(...items);
+  container.replaceChildren(wrap);
 }

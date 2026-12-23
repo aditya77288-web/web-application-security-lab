@@ -257,6 +257,8 @@ export function openGenerateReportModal({ assessments, reference, onGenerated })
   optGrid.append(includeMediaOpt.label, includeRetestsOpt.label, includeMethodOpt.label);
 
   const feedback = el('p', 'form-feedback span-full');
+  feedback.id = 'rpt-form-error';
+  feedback.setAttribute('role', 'alert');
   feedback.setAttribute('aria-live', 'polite');
 
   form.append(
@@ -304,7 +306,9 @@ export function openGenerateReportModal({ assessments, reference, onGenerated })
       showToast(`Generated ${created.format.toUpperCase()} report ${created.id} (${created.versionLabel})`);
       if (onGenerated) await onGenerated(created);
     } catch (err) {
-      feedback.textContent = err.message || 'Failed to generate report.';
+      feedback.textContent = `Error: ${err.message || 'Failed to generate report.'}`;
+      asmSelect.setAttribute('aria-invalid', 'true');
+      asmSelect.setAttribute('aria-describedby', feedback.id);
     } finally {
       submitBtn.disabled = false;
       previewBtn.disabled = false;
@@ -363,7 +367,7 @@ export function renderReportsView(container, reports, reportStats, { assessments
   const headRow = el('div', 'section-heading-row');
   const headText = el('div');
   headText.append(
-    el('h2', 'section-title', 'Reports Dashboard'),
+    el('h1', 'section-title', 'Reports Dashboard'),
     el(
       'p',
       'section-desc',
@@ -415,7 +419,7 @@ export function renderReportsView(container, reports, reportStats, { assessments
   // Reports History Table Plane
   const listPlane = el('div', 'glass-plane');
   listPlane.append(
-    el('h3', 'section-title', 'Generated Report History'),
+    el('h2', 'section-title', 'Generated Report History'),
     el('p', 'section-desc', 'Every generated report is versioned per assessment and verified with a SHA-256 integrity hash.')
   );
 
@@ -622,7 +626,7 @@ export function renderReportsView(container, reports, reportStats, { assessments
   const baseRow = el('div', 'section-heading-row');
   const baseText = el('div');
   baseText.append(
-    el('h3', 'section-title', 'Preserved Original Assessment Report'),
+    el('h2', 'section-title', 'Preserved Original Assessment Report'),
     el(
       'p',
       'section-desc',

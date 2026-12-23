@@ -159,6 +159,9 @@ export function openFindingFormModal({
         ? `Calculated score: ${Number(prefill.score).toFixed(1)} (${prefill.severity}). Leave blank for provisional/unscored findings.`
         : 'Leave blank if a finding is provisional or not demonstrated. Server recalculates score whenever a vector is supplied.'
   );
+  calcHint.id = 'fnd-cvss-hint';
+  calcHint.setAttribute('aria-live', 'polite');
+  cvssVectorInput.setAttribute('aria-describedby', calcHint.id);
 
   const cvssRow = el('div', 'cvss-inline-row');
   const calcBtn = el('button', 'btn btn-glass btn-sm', 'Calculate');
@@ -173,9 +176,11 @@ export function openFindingFormModal({
       const res = await calculateCvss(raw);
       cvssVectorInput.value = res.vector;
       severitySelect.value = res.severity;
+      cvssVectorInput.removeAttribute('aria-invalid');
       calcHint.textContent = `Verified FIRST CVSS v3.1 score: ${res.baseScore.toFixed(1)} (${res.severity}).`;
     } catch (err) {
-      calcHint.textContent = `Invalid vector: ${err.message}`;
+      cvssVectorInput.setAttribute('aria-invalid', 'true');
+      calcHint.textContent = `Error: Invalid vector — ${err.message}`;
     }
   });
   cvssRow.append(cvssVectorInput, calcBtn);
@@ -218,6 +223,8 @@ export function openFindingFormModal({
   );
 
   const errorLine = el('p', 'form-feedback span-full');
+  errorLine.id = 'fnd-form-error';
+  errorLine.setAttribute('role', 'alert');
   errorLine.setAttribute('aria-live', 'polite');
 
   const cvssWrap = el('div', 'form-field span-full');
@@ -257,6 +264,8 @@ export function openFindingFormModal({
   const handleSubmit = async (event) => {
     event?.preventDefault();
     errorLine.textContent = '';
+    titleInput.removeAttribute('aria-invalid');
+    titleInput.removeAttribute('aria-describedby');
 
     const vectorTrimmed = cvssVectorInput.value.trim();
     const payload = {
@@ -281,7 +290,10 @@ export function openFindingFormModal({
     };
 
     if (!payload.title) {
-      errorLine.textContent = 'Vulnerability title is required.';
+      errorLine.textContent = 'Error: Vulnerability title is required.';
+      titleInput.setAttribute('aria-invalid', 'true');
+      titleInput.setAttribute('aria-describedby', errorLine.id);
+      titleInput.focus();
       return;
     }
 
@@ -295,7 +307,7 @@ export function openFindingFormModal({
       closeModal();
       await onSaved?.(saved);
     } catch (err) {
-      errorLine.textContent = err?.message || 'Unable to save finding.';
+      errorLine.textContent = `Error: ${err?.message || 'Unable to save finding.'}`;
       saveBtn.disabled = false;
       saveBtn.textContent = isEdit ? 'Save Changes' : 'Create Finding';
     }

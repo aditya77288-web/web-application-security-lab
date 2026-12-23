@@ -9,7 +9,7 @@
 
 | Area | Current Implementation | Production Readiness | Action Required Before Public Deployment |
 | --- | --- | --- | --- |
-| **Environment Variables** | `.env.example` defines `HOST` (`127.0.0.1`), `PORT` (`3000`), `SENTINELX_DB_PATH`, `SENTINELX_VAULT_DIR`, `SENTINELX_GENERATED_REPORTS_DIR`. Zero secrets required. | Ready (local) | Document backup paths and restrict env file permissions in hosted environments. |
+| **Environment Variables** | `.env.example` defines `HOST` (`127.0.0.1`), `PORT` (`3000`), `TRUST_PROXY` (`false` safe default, validated), `SENTINELX_DB_PATH`, `SENTINELX_VAULT_DIR`, `SENTINELX_GENERATED_REPORTS_DIR`. Zero secrets required. | Ready (local) | Configure explicit `TRUST_PROXY` IP/CIDR allowlist only behind a known reverse proxy; never use `true`. |
 | **Database Persistence** | `node:sqlite` (`data/sentinelx.db`, WAL mode, `PRAGMA foreign_keys = ON`). Excluded by `.gitignore`. | Local only | Ephemeral container filesystems lose `data/`. Mount a durable persistent volume with automated backups (or migrate to managed PostgreSQL for multi-user scale). |
 | **Generated Report Persistence** | Stored in `data/generated-reports/` using UUIDv4 names (`0o600`, `flag: 'wx'`). | Local only | Requires durable volume storage, disk-quota monitoring, and retention policies. |
 | **Evidence Storage Persistence** | Stored in `data/vault/` using UUIDv4 names (`0o600`, `flag: 'wx'`). | Local only | Requires durable volume storage, backup parity with SQLite metadata, and optional AV scanning. |
@@ -50,7 +50,7 @@ cd web-application-security-lab
 npm ci
 
 # 3. Verify integrity before starting
-npm run lint && npm run build && npm test
+npm run lint && npm run build && npm test && npm run a11y
 
 # 4. Run locally (data is created under ./data/, gitignored)
 cp .env.example .env   # optional; defaults work out of the box

@@ -75,7 +75,7 @@ SentinelX was delivered across five incremental engineering phases:
 
 Verification combines automated integration/security testing with static checks and live HTTP smoke testing:
 
-- **Automated test runner (`node --test tests/*.test.js`)**: Six test suites covering API contracts, Phase 2 CRUD/CVSS/restart persistence, Phase 3 vault/retesting/lifecycle enforcement, Phase 5 PDF/HTML reporting/escaping/tamper detection, security regressions (multipart malformation, symlink rejection, prototype-pollution keys, corrupt PNG non-hanging regression), and P1 hardening regressions (default binding, `HOST` override, clickjacking headers, self-hosted fonts, live PDF HTML preview warning, and archived PDF SHA-256 integrity).
+- **Automated test runner (`node --test tests/*.test.js`)**: Seven test files (`20` suites, `67` tests) covering API contracts, Phase 2 CRUD/CVSS/restart persistence, Phase 3 vault/retesting/lifecycle enforcement, Phase 5 PDF/HTML reporting/escaping/tamper detection, security regressions (multipart malformation, symlink rejection, prototype-pollution keys, corrupt PNG non-hanging regression), P1 hardening regressions (default binding, `HOST` override, clickjacking headers, self-hosted fonts, live PDF HTML preview warning, archived PDF SHA-256 integrity), and final hardening regressions (validated `TRUST_PROXY=false` default and multipart cleanup/keep-alive safety).
 - **Syntax & build verification**: `npm run lint` runs `node --check` across `server.js`, `src/`, `public/js/`, and `tests/`; `npm run build` checks presence of 18 required application, script, and original report files.
 - **Supply-chain audit**: `npm audit` verifies zero known vulnerabilities across installed npm dependencies; `npm ci` confirms lockfile reproducibility.
 - **GitHub Actions CI (`.github/workflows/ci.yml`)**: Runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x` for pushes and pull requests to `main`.
@@ -88,7 +88,7 @@ Verification combines automated integration/security testing with static checks 
   - `F-01` (*Database Error Detail Disclosure / Potential SQL Injection*): `Medium`, **Provisional**, `Open`, unscored (no CVSS vector fabricated). Screenshot evidence shows an HTTP 500 exposing SQLite error text; does not conclusively demonstrate exploitable SQL injection.
   - `T-02` (*Basic Cross-Site Scripting (XSS) Checks*): `Informational`, **Not Demonstrated**, `Open`, unscored (two basic payloads did not trigger alerts; does not prove target-wide XSS absence).
   - `EV-ORIG-01` through `EV-ORIG-05`: Verified identical SHA-256 digests between root historical copies and `evidence/*.png.png`, plus matching `.docx` digest between root and `reports/`.
-- **Automated verification (executed locally after P1 hardening)**: `61` tests across `18` suites passing (`0` failed), `0` npm audit vulnerabilities, `58` JS files syntax-checked, and `18` required build files verified.
+- **Automated verification (executed locally after Accessibility & Final Hardening)**: `67` tests across `20` suites passing (`0` failed), `0` npm audit vulnerabilities, `60` JS files syntax-checked, `18` required build files verified, `0` `axe-core` violations across 17 scanned states (`npm run a11y`), and `0` measured contrast failures (<4.5:1).
 - **Security defect discovered and fixed during Phase 5 testing**: Passing a corrupt PNG with an invalid zlib checksum caused `pdfkit@0.21.0` to hang inside `doc.image()`. Adding structural PNG chunk + `zlib.inflateSync` pre-validation resolved the hang permanently and is covered by a regression test.
 
 ## 11. Limitations
@@ -97,7 +97,7 @@ Verification combines automated integration/security testing with static checks 
 - **Narrow original target scope**: Historical OWASP Juice Shop testing covered a single search endpoint and two basic XSS checks — it is not a full web application penetration test.
 - **Experimental SQLite binding**: Built-in `node:sqlite` emits an experimental runtime warning in Node.js 22.x.
 - **PDF image support**: Inline PDF embedding supports verified PNG and JPEG images up to 2 MB; WebP evidence is listed by metadata and SHA-256 hash.
-- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) was completed locally, and all 15 portfolio screenshots (`docs/portfolio-assets/SCREENSHOT_GALLERY.md`) were recaptured post-P1 with the self-hosted `JetBrains Mono` / system sans-serif typography and the live PDF HTML preview warning banner. Manual screen-reader verification and CI-integrated visual regression checks have not yet been performed.
+- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) and automated `axe-core`/contrast/keyboard checks (`npm run a11y`) were completed locally, and the 14 affected UI screenshots in `docs/portfolio-assets/SCREENSHOT_GALLERY.md` were recaptured (`11-security-architecture.png` unchanged). Manual screen-reader verification (NVDA/VoiceOver), formal WCAG certification, and CI-integrated visual regression checks have not yet been performed.
 - **No dynamic DOCX generation**: Only the preserved original `.docx` report is downloadable in Word format.
 
 ## 12. Future Research & Engineering Directions
@@ -105,7 +105,7 @@ Verification combines automated integration/security testing with static checks 
 1. **Identity & multi-user access control**: Adding proper session-based authentication, RBAC (e.g., tester, reviewer, read-only stakeholder), CSRF protection, and audit actor attribution.
 2. **External scanner ingestion**: Safely importing normalized SARIF / OWASP ZAP / Burp Suite findings with provenance tagging while preserving provisional-vs-confirmed workflows.
 3. **Database portability**: Migrating the repository interface to PostgreSQL for concurrent multi-user deployments while keeping SQLite as the zero-config local profile.
-4. **CI-integrated browser & accessibility verification**: Integrating Playwright end-to-end/visual regression checks into CI, conducting manual screen-reader testing (NVDA/VoiceOver), and verifying WCAG contrast formally across dark/light themes.
+4. **CI-integrated browser & assistive-tech verification**: Integrating Playwright/`axe-core` end-to-end and visual regression checks into CI and conducting manual screen-reader testing (NVDA/VoiceOver).
 5. **Malware & sandbox scanning**: Integrating optional isolated AV scanning (e.g., ClamAV) for evidence uploads in collaborative deployments.
 6. **Digital signing of exported reports**: Supporting detached cryptographic signatures (e.g., Ed25519 / Sigstore-style attestation) to complement SHA-256 integrity checks.
 

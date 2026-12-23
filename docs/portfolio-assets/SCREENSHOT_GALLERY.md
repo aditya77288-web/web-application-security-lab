@@ -2,9 +2,9 @@
 
 This gallery documents **15 genuine, high-resolution screenshots** of **SentinelX — Web Application Security Assessment & Hardening Lab**, curated for UK MSc Cyber Security portfolio review.
 
-- **Capture Method:** Real headless Chromium (`playwright-core`) against the live local Express + SQLite application bound to loopback (`http://127.0.0.1:<port>/`) following P1 security hardening, using an isolated temporary SQLite database, vault, and reports directory so workspace `data/` remains clean.
-- **Data Integrity:** Seeded baseline database (`ASM-JUICE-001`, `F-01`, `T-02`, `EV-ORIG-01..05`, `0` retests, `0` generated reports, `1` seeded activity log entry) for shots `01`–`07` and `09`–`15`. Shot `08` generates one ephemeral archived PDF (`RPT-7BAA16AF · v1.0`) in the isolated temp database specifically to demonstrate the authentic live HTML re-render warning banners and SHA-256 integrity verification state. No mock findings, fabricated CVSS assignments, or AI-generated images are used.
-- **Typography & Runtime Hygiene:** Self-hosted Apache-2.0 `JetBrains Mono` (`400`/`500`) verified loaded with system sans-serif fallback stack, `0` external network requests, `0` console errors, `0` failed network requests, `0` horizontal overflow (`1440px`, `768px`, `390px`), `0` broken visible images, reduced motion enabled, and zero toasts or loading states.
+- **Capture Method:** Real headless Chromium (`playwright-core`) against the live local Express + SQLite application bound to loopback (`http://127.0.0.1:<port>/`) following **Accessibility & Final Hardening**, using an isolated temporary SQLite database, vault, and reports directory so workspace `data/` remains clean. Fourteen UI screenshots (`01`–`10`, `12`–`15`) were freshly recaptured and visually inspected; `11-security-architecture.png` remains unchanged.
+- **Data Integrity:** Seeded baseline database (`ASM-JUICE-001`, `F-01`, `T-02`, `EV-ORIG-01..05`, `0` retests, `0` generated reports, `1` seeded activity log entry) for shots `01`–`07` and `09`–`15`. Shot `08` generates one ephemeral archived PDF (`RPT-731E9C84 · v1.0`) in the isolated temp database specifically to demonstrate the authentic live HTML re-render warning banners and SHA-256 integrity verification state. No mock findings, fabricated CVSS assignments, or AI-generated images are used.
+- **Typography, Accessibility & Runtime Hygiene:** Self-hosted Apache-2.0 `JetBrains Mono` (`400`/`500`) verified loaded with system sans-serif fallback stack, `0` `axe-core` violations and `0` contrast failures (`< 4.5:1`) across 17 scanned states (`scripts/a11y-check.mjs`), `0` external network requests, `0` console errors, `0` failed network requests, `0` horizontal overflow (`1440px`, `768px`, `390px`), `0` broken visible images, reduced motion enabled, and zero toasts or loading states. Manual screen-reader testing (NVDA/VoiceOver) remains pending.
 - **Original Evidence Preservation:** All historical OWASP Juice Shop lab screenshots remain untouched inside [`evidence/`](../../evidence/) and all original/portfolio report documents remain untouched inside [`reports/`](../../reports/).
 
 For the technical capture inventory and viewport metadata table, see [`README.md`](README.md).
@@ -39,7 +39,7 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 ![13 — Light Theme (Fluid Glass)](screenshots/13-light-theme.png)
 
 - **File:** `screenshots/13-light-theme.png` (`1440×900`, above-the-fold viewport, Light theme)
-- **Technical Description:** Identical viewport framing toggled to Light theme, showing translucent frosted surfaces, preserved legibility, and consistent KPI/chart geometry.
+- **Technical Description:** Identical viewport framing toggled to Light theme with settled transitions, showing translucent frosted surfaces, updated `>= 4.5:1` contrast (including donut legend labels raised from `1.31:1` to `8.04:1`), and consistent KPI/chart geometry.
 - **Cybersecurity Capability Demonstrated:** Persisted theme preference handling and accessible presentation design suitable for prolonged technical review sessions.
 
 ---
@@ -50,7 +50,7 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 ![02 — Assessment Overview & Scope Record](screenshots/02-assessment-overview.png)
 
 - **File:** `screenshots/02-assessment-overview.png` (`1440×900`, Dark theme)
-- **Technical Description:** Assessments view displaying the open `ASM-JUICE-001` detail dialog with target URL (`http://localhost:3000` lab container reference), authorization confirmation status, scope, limitations, and linked findings.
+- **Technical Description:** Assessment Management list view displaying the search/status/sort toolbar, `+ New Assessment` action, and the protected seeded `ASM-JUICE-001` record (`OWASP Juice Shop Local Security Assessment`, `http://localhost:3000`, `In Progress`, `2` findings, `View`/`Edit`/`Delete` controls).
 - **Cybersecurity Capability Demonstrated:** Authorized engagement governance requiring explicit written authorization confirmation and clear scoping boundaries before recording findings.
 
 ### 03 — Findings Dashboard
@@ -64,7 +64,7 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 ![04 — Finding Details & Classification Modal](screenshots/04-finding-details.png)
 
 - **File:** `screenshots/04-finding-details.png` (`1440×900`, Dark theme)
-- **Technical Description:** Expanded detail view for `F-01` showing OWASP Top 10 `A05:2021` and `CWE-209` classification metadata, explicitly unscored CVSS state, technical rationale, and direct links to `Evidence-01` and the isolated SQL Lab.
+- **Technical Description:** Expanded detail modal for `F-01` (`Medium · Provisional`) scrolled to Remediation Recommendation, Verification Notes (confirming no CVSS vector was assigned), and all four linked Evidence Vault items (`EV-ORIG-01..04`) with SHA-256 digests and direct Inspect/SQL Lab/Edit actions.
 - **Cybersecurity Capability Demonstrated:** Structured vulnerability taxonomy (OWASP/CWE), traceability from finding to raw evidence, and refusal to fabricate unverified CVSS scores.
 
 ---
@@ -92,7 +92,7 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 ### 07 — Reports Dashboard
 ![07 — Reports Dashboard](screenshots/07-reports-dashboard.png)
 
-- **File:** `screenshots/07-reports-dashboard.png` (`1440×975`, full page, Dark theme)
+- **File:** `screenshots/07-reports-dashboard.png` (`1440×1041`, full page, Dark theme)
 - **Technical Description:** Dedicated Reports view showing generated report counters, search/assessment/format/sort filter bar, clean empty baseline state, `+ Generate Report` trigger, and the protected immutable original `.docx` archive card.
 - **Cybersecurity Capability Demonstrated:** Versioned, auditable security deliverable management with SHA-256 integrity tracking and separation between newly generated snapshots and historical baseline reports.
 
@@ -100,7 +100,7 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 ![08 — Archived PDF Preview (Live HTML Re-Render & Integrity Check)](screenshots/08-report-preview.png)
 
 - **File:** `screenshots/08-report-preview.png` (`1440×900`, Dark shell / print report frame)
-- **Technical Description:** Preview modal for an archived PDF (`RPT-7BAA16AF · ASM-JUICE-001 · v1.0`, `1.33 MB`) displaying the SHA-256 digest (`dba0149fe611bd56e15f916d361dc8b07192e898b4531a9ce806909699f25dd6`), green **Verified** on-disk integrity banner returned by `Verify Integrity`, the outer modal amber warning (**Live Re-Render — Not an Immutable Historical Snapshot**), and the inner amber warning banner inside the script-disabled `<iframe sandbox="">` (`?mode=html`).
+- **Technical Description:** Preview modal for an archived PDF (`RPT-731E9C84 · ASM-JUICE-001 · v1.0`, `1.33 MB`) displaying the SHA-256 digest (`d23c7d4cc8a2d9182e5bb2f1b444e1655b6beaf832037d6cf096cc13d52ea155`), green **Verified** on-disk integrity banner returned by `Verify Integrity`, the outer modal amber warning (**Live Re-Render — Not an Immutable Historical Snapshot**), and the inner amber warning banner inside the script-disabled `<iframe sandbox="">` (`?mode=html`, timestamped `2026-12-23 10:25:22 UTC`).
 - **Cybersecurity Capability Demonstrated:** Honest distinction between immutable SHA-256-verified archived PDFs and live HTML re-renders from current SQLite data, paired with strict Content Security Policy (`HTML_PREVIEW_CSP`), `X-Frame-Options: SAMEORIGIN`, HTML/CSS escaping, and iframe sandboxing.
 
 ---
@@ -111,15 +111,15 @@ For the technical capture inventory and viewport metadata table, see [`README.md
 ![09 — FIRST CVSS v3.1 Base Score Calculator](screenshots/09-cvss-calculator.png)
 
 - **File:** `screenshots/09-cvss-calculator.png` (`1440×1391`, full page, Dark theme)
-- **Technical Description:** Interactive server-authoritative FIRST CVSS v3.1 Base Score Calculator showing vector parsing, base metric toggles, Roundup calculation sub-scores (Impact, Exploitability, Scope multiplier, metric weights), and explicit manual review warning.
-- **Note:** Displays the built-in **`SQLi / RCE example (9.8)` reference preset** (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`) purely to demonstrate calculator functionality. This score is **not assigned** to `F-01`, `T-02`, or any assessment finding.
+- **Technical Description:** Interactive server-authoritative FIRST CVSS v3.1 Base Score Calculator showing vector parsing, base metric groups, Roundup calculation sub-scores (Impact, Exploitability, Scope multiplier, metric weights), reference presets, and explicit manual review warning.
+- **Note:** Displays the default unscored **`0.0 Informational` baseline** (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:N`). Neither `F-01`, `T-02`, nor any assessment finding has an assigned CVSS score.
 - **Cybersecurity Capability Demonstrated:** Standardized quantitative vulnerability severity modeling with authoritative server-side calculation and guidance against speculative scoring.
 
 ### 10 — SQL Injection Prevention Lab
 ![10 — SQL Injection Prevention Lab](screenshots/10-sql-injection-comparison.png)
 
-- **File:** `screenshots/10-sql-injection-comparison.png` (`1440×1891`, full page, Dark theme)
-- **Technical Description:** Side-by-side comparison studio contrasting string-concatenated SQL against parameterized prepared statements (`?` placeholders). Shows the interactive test lookup (`bob`) above the full baseline script output (`"alice"` normal query and `"' OR '1'='1' --"` logic-manipulation demonstration) plus the read-only link to `scripts/secure_sql_demo.py`.
+- **File:** `screenshots/10-sql-injection-comparison.png` (`1440×1921`, full page, Dark theme)
+- **Technical Description:** Side-by-side comparison studio contrasting string-concatenated SQL against parameterized prepared statements (`?` placeholders). Shows the interactive test lookup (`' OR '1'='1' --`, returning `["alice","bob","charlie"]` in the simulated unsafe query vs `[]` parameterized) above the full baseline script output (`"alice"` normal query and `"' OR '1'='1' --"` logic-manipulation demonstration) plus the read-only link to `scripts/secure_sql_demo.py`.
 - **Note:** The web SQL Lab (`POST /api/sql-demo`, `src/services/sqlDemoService.js`) is a **safe JavaScript regex/array simulation** over `alice`, `bob`, and `charlie` — it executes **no** SQL, SQLite, or shell commands, and is **not** connected to OWASP Juice Shop or `data/sentinelx.db`. Real in-memory SQLite execution (`sqlite3 :memory:`) occurs only when running the preserved standalone Python script `scripts/secure_sql_demo.py`.
 - **Cybersecurity Capability Demonstrated:** Practical understanding of SQL injection root causes and defensive remediation via parameterized queries.
 

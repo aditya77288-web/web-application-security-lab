@@ -134,6 +134,8 @@ export function openAssessmentFormModal({
   authWrap.append(authCheck, authText);
 
   const errorLine = el('p', 'form-feedback span-full');
+  errorLine.id = 'asm-form-error';
+  errorLine.setAttribute('role', 'alert');
   errorLine.setAttribute('aria-live', 'polite');
 
   form.append(
@@ -159,9 +161,17 @@ export function openAssessmentFormModal({
   const saveBtn = el('button', 'btn btn-luminous btn-sm', isEdit ? 'Save Changes' : 'Create Assessment');
   saveBtn.type = 'button';
 
+  const clearInvalid = () => {
+    for (const ctrl of [nameInput, targetNameInput, targetUrlInput, authCheck]) {
+      ctrl.removeAttribute('aria-invalid');
+      ctrl.removeAttribute('aria-describedby');
+    }
+  };
+
   const handleSubmit = async (event) => {
     event?.preventDefault();
     errorLine.textContent = '';
+    clearInvalid();
 
     const payload = {
       name: nameInput.value.trim(),
@@ -179,12 +189,25 @@ export function openAssessmentFormModal({
     };
 
     if (!payload.name || !payload.targetName || !payload.targetUrl) {
-      errorLine.textContent = 'Assessment name, target name, and target URL are required.';
+      errorLine.textContent = 'Error: Assessment name, target name, and target URL are required.';
+      const missing = [
+        [!payload.name, nameInput],
+        [!payload.targetName, targetNameInput],
+        [!payload.targetUrl, targetUrlInput],
+      ].filter(([cond]) => cond).map(([, ctrl]) => ctrl);
+      for (const ctrl of missing) {
+        ctrl.setAttribute('aria-invalid', 'true');
+        ctrl.setAttribute('aria-describedby', errorLine.id);
+      }
+      missing[0]?.focus();
       return;
     }
     if (!payload.authorizationConfirmed && (!isEdit || ['Planned', 'In Progress'].includes(payload.status))) {
       errorLine.textContent =
-        'Explicit authorization confirmation is required for planned or active assessments.';
+        'Error: Explicit authorization confirmation is required for planned or active assessments.';
+      authCheck.setAttribute('aria-invalid', 'true');
+      authCheck.setAttribute('aria-describedby', errorLine.id);
+      authCheck.focus();
       return;
     }
 
@@ -198,7 +221,7 @@ export function openAssessmentFormModal({
       closeModal();
       await onSaved?.(saved);
     } catch (err) {
-      errorLine.textContent = err?.message || 'Unable to save assessment.';
+      errorLine.textContent = `Error: ${err?.message || 'Unable to save assessment.'}`;
       saveBtn.disabled = false;
       saveBtn.textContent = isEdit ? 'Save Changes' : 'Create Assessment';
     }

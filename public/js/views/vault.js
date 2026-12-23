@@ -135,6 +135,8 @@ export function openEvidenceUploadModal({ assessments, findings, retests, refere
   descInput.placeholder = 'Describe how this evidence was captured and what it demonstrates.';
 
   const errorLine = el('p', 'form-feedback span-full');
+  errorLine.id = 'ev-upload-error';
+  errorLine.setAttribute('role', 'alert');
   errorLine.setAttribute('aria-live', 'polite');
 
   form.append(
@@ -159,18 +161,29 @@ export function openEvidenceUploadModal({ assessments, findings, retests, refere
   const handleSubmit = async (event) => {
     event?.preventDefault();
     errorLine.textContent = '';
+    fileInput.removeAttribute('aria-invalid');
+    fileInput.removeAttribute('aria-describedby');
 
     const picked = fileInput.files?.[0];
     if (!picked) {
-      errorLine.textContent = 'Select a supported evidence file before uploading.';
+      errorLine.textContent = 'Error: Select a supported evidence file before uploading.';
+      fileInput.setAttribute('aria-invalid', 'true');
+      fileInput.setAttribute('aria-describedby', errorLine.id);
+      fileInput.focus();
       return;
     }
     if (picked.size === 0) {
-      errorLine.textContent = 'Empty files cannot be uploaded to the Evidence Vault.';
+      errorLine.textContent = 'Error: Empty files cannot be uploaded to the Evidence Vault.';
+      fileInput.setAttribute('aria-invalid', 'true');
+      fileInput.setAttribute('aria-describedby', errorLine.id);
+      fileInput.focus();
       return;
     }
     if (picked.size > 5 * 1024 * 1024) {
-      errorLine.textContent = 'File exceeds the strict 5 MB maximum upload limit.';
+      errorLine.textContent = 'Error: File exceeds the strict 5 MB maximum upload limit.';
+      fileInput.setAttribute('aria-invalid', 'true');
+      fileInput.setAttribute('aria-describedby', errorLine.id);
+      fileInput.focus();
       return;
     }
 
@@ -192,7 +205,7 @@ export function openEvidenceUploadModal({ assessments, findings, retests, refere
       closeModal();
       await onUploaded?.(saved);
     } catch (err) {
-      errorLine.textContent = err?.message || 'Evidence upload rejected by server validation.';
+      errorLine.textContent = `Error: ${err?.message || 'Evidence upload rejected by server validation.'}`;
       uploadBtn.disabled = false;
       uploadBtn.textContent = 'Verify & Upload';
     }
@@ -260,6 +273,8 @@ function openEvidenceEditModal(item, { assessments, findings, retests, reference
   descInput.value = item.description || '';
 
   const errorLine = el('p', 'form-feedback span-full');
+  errorLine.id = 'ev-edit-error';
+  errorLine.setAttribute('role', 'alert');
   errorLine.setAttribute('aria-live', 'polite');
 
   form.append(
@@ -283,8 +298,13 @@ function openEvidenceEditModal(item, { assessments, findings, retests, reference
   const handleSave = async (event) => {
     event?.preventDefault();
     errorLine.textContent = '';
+    titleInput.removeAttribute('aria-invalid');
+    titleInput.removeAttribute('aria-describedby');
     if (!titleInput.value.trim()) {
-      errorLine.textContent = 'Evidence title cannot be empty.';
+      errorLine.textContent = 'Error: Evidence title cannot be empty.';
+      titleInput.setAttribute('aria-invalid', 'true');
+      titleInput.setAttribute('aria-describedby', errorLine.id);
+      titleInput.focus();
       return;
     }
     saveBtn.disabled = true;
@@ -303,7 +323,7 @@ function openEvidenceEditModal(item, { assessments, findings, retests, reference
       closeModal();
       await onSaved?.();
     } catch (err) {
-      errorLine.textContent = err?.message || 'Unable to update metadata.';
+      errorLine.textContent = `Error: ${err?.message || 'Unable to update metadata.'}`;
       saveBtn.disabled = false;
       saveBtn.textContent = 'Save Metadata';
     }
@@ -377,6 +397,8 @@ export async function openEvidenceDetailModal(id, context) {
     hashSection.append(hashRow);
 
     const verifyBanner = el('div');
+    verifyBanner.setAttribute('role', 'status');
+    verifyBanner.setAttribute('aria-live', 'polite');
     verifyBanner.hidden = true;
     hashSection.append(verifyBanner);
 

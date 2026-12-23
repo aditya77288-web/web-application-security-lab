@@ -22,35 +22,51 @@ export function renderArchiveView(container, evidenceItems, overview, openLightb
   segmented.setAttribute('aria-label', 'Archive sections');
 
   const evidenceTab = el('button', 'seg-btn is-active', 'Evidence Gallery');
+  evidenceTab.id = 'archive-tab-evidence';
   evidenceTab.type = 'button';
   evidenceTab.setAttribute('role', 'tab');
   evidenceTab.setAttribute('aria-selected', 'true');
+  evidenceTab.setAttribute('aria-controls', 'archive-panel');
+  evidenceTab.tabIndex = 0;
 
   const methodTab = el('button', 'seg-btn', 'Methodology & Matrix');
+  methodTab.id = 'archive-tab-methodology';
   methodTab.type = 'button';
   methodTab.setAttribute('role', 'tab');
   methodTab.setAttribute('aria-selected', 'false');
+  methodTab.setAttribute('aria-controls', 'archive-panel');
+  methodTab.tabIndex = -1;
 
   segmented.append(evidenceTab, methodTab);
   row.append(titleWrap, segmented);
   switchBar.append(row);
 
   const subContainer = el('div', 'archive-subview');
+  subContainer.id = 'archive-panel';
+  subContainer.setAttribute('role', 'tabpanel');
 
-  const showEvidence = () => {
+  const showEvidence = ({ focusTab = false } = {}) => {
     evidenceTab.classList.add('is-active');
     evidenceTab.setAttribute('aria-selected', 'true');
+    evidenceTab.tabIndex = 0;
     methodTab.classList.remove('is-active');
     methodTab.setAttribute('aria-selected', 'false');
+    methodTab.tabIndex = -1;
+    subContainer.setAttribute('aria-labelledby', evidenceTab.id);
     renderEvidenceView(subContainer, evidenceItems, openLightbox);
+    if (focusTab) evidenceTab.focus();
   };
 
-  const showMethodology = () => {
+  const showMethodology = ({ focusTab = false } = {}) => {
     methodTab.classList.add('is-active');
     methodTab.setAttribute('aria-selected', 'true');
+    methodTab.tabIndex = 0;
     evidenceTab.classList.remove('is-active');
     evidenceTab.setAttribute('aria-selected', 'false');
+    evidenceTab.tabIndex = -1;
+    subContainer.setAttribute('aria-labelledby', methodTab.id);
     renderMethodologyView(subContainer, overview);
+    if (focusTab) methodTab.focus();
 
     // Append original Phase 1 Product-Search Test Matrix so zero Phase 1 content is lost
     if (overview?.testMatrix?.length) {
@@ -86,8 +102,17 @@ export function renderArchiveView(container, evidenceItems, overview, openLightb
     }
   };
 
-  evidenceTab.addEventListener('click', showEvidence);
-  methodTab.addEventListener('click', showMethodology);
+  evidenceTab.addEventListener('click', () => showEvidence());
+  methodTab.addEventListener('click', () => showMethodology());
+  segmented.addEventListener('keydown', (event) => {
+    if (['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) {
+      event.preventDefault();
+      if (event.key === 'Home') showEvidence({ focusTab: true });
+      else if (event.key === 'End') showMethodology({ focusTab: true });
+      else if (document.activeElement === evidenceTab) showMethodology({ focusTab: true });
+      else showEvidence({ focusTab: true });
+    }
+  });
 
   container.append(switchBar, subContainer);
   showEvidence();

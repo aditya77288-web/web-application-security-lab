@@ -174,7 +174,7 @@ Full technical details and limitations are documented in **[SECURITY.md](SECURIT
 - **XSS & clickjacking prevention**: Zero `innerHTML` in `public/js/`, strict `'self'` CSP (`frame-ancestors 'self'`, `style-src 'self'`, `font-src 'self'`, zero Google Fonts domains), `X-Frame-Options: SAMEORIGIN`, HTML + CSS-string escaping in reports, zero `<script>` tags in generated HTML, and `<iframe sandbox="" src="...">` previews served with a dedicated `HTML_PREVIEW_CSP` header.
 - **Self-hosted fonts**: Apache-2.0 `JetBrains Mono` (400/500) served locally from `public/fonts/` paired with a system sans-serif fallback stack (`Plus Jakarta Sans` removed to eliminate external requests).
 - **Secure file & report handling**: Custom bounded streaming multipart parser, magic-byte/MIME/extension agreement, dangerous-content rejection, UUIDv4 filenames (`0o600`, `flag: 'wx'`) outside `public/`, `path.resolve` boundary checks, `fs.lstat()` symlink refusal, sanitized download filenames, SHA-256 verification, and explicit live-re-render warnings on archived PDF `?mode=html` previews.
-- **HTTP hardening & errors**: Default loopback binding (`127.0.0.1`), `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
+- **HTTP hardening & errors**: Default loopback binding (`127.0.0.1`), `TRUST_PROXY=false` default (validated allowlist/hop-count helper rejecting unconditional `true`), `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
 
 ## 11. Vulnerability Assessment Methodology
 
@@ -227,6 +227,7 @@ Copy `.env.example` to `.env` if you want to override defaults (no API keys or s
 | `SENTINELX_DB_PATH` | `data/sentinelx.db` | Optional SQLite database path (supports `:memory:` in tests) |
 | `SENTINELX_VAULT_DIR` | `data/vault` | Optional isolated Evidence Vault directory |
 | `SENTINELX_GENERATED_REPORTS_DIR` | `data/generated-reports` | Optional generated PDF/HTML report directory |
+| `TRUST_PROXY` | `false` | Reverse-proxy trust setting (`false` default ignores spoofed `X-Forwarded-*`; allows `loopback`, `linklocal`, `uniquelocal`, `0–10`, or comma-separated IP/CIDR allowlist; rejects `true`) |
 
 ## 17. Local Execution Instructions
 
@@ -252,10 +253,11 @@ Open `http://127.0.0.1:3000`. See **[docs/DEPLOYMENT_READINESS.md](docs/DEPLOYME
 npm run lint     # Syntax check (node --check) across server.js, src/, public/js/, tests/
 npm run build    # Verifies presence of 18 required app, script, and original report files
 npm test         # Runs Node.js test suite (tests/*.test.js)
+npm run a11y     # Runs repeatable Playwright + axe-core, contrast, keyboard & responsive checks
 npm audit        # Checks npm dependencies for known advisories
 ```
 
-Latest verified suite run: **`61` tests across `18` suites — `61` passed, `0` failed**, **`58` JS files syntax-checked**, **`18` required build files verified**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
+Latest verified suite run: **`67` tests across `20` suites — `67` passed, `0` failed**, **`60` JS files syntax-checked**, **`18` required build files verified**, **`0` `axe-core` violations across 17 scanned view/theme/dialog/viewport states**, **`0` measured contrast failures (<4.5:1)**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
 
 ## 19. Screenshots
 
@@ -275,7 +277,7 @@ A curated set of **15 verified portfolio screenshots** is available in **[docs/p
 - **Dynamic DOCX export**: Out of scope; the preserved original `.docx` remains downloadable verbatim.
 - **Runtime warning**: Built-in `node:sqlite` emits a standard `ExperimentalWarning` in Node.js 22.x.
 - **Root-level duplicate artifacts**: Original root copies of the 5 PNGs and `.docx` remain intentionally untouched (verified byte-identical by SHA-256) to preserve historical repository structure.
-- **Manual assistive-tech verification pending**: Automated Playwright Chromium captures and checks are completed, but manual screen-reader verification has not been performed.
+- **Manual assistive-tech verification pending**: Automated Playwright Chromium + `axe-core`, keyboard, and contrast checks are completed (`0` violations across 17 scanned states), but manual screen-reader testing (NVDA/VoiceOver) has not been performed and no formal WCAG certification is claimed.
 
 ### Planned Future Improvements
 - Add proper session-based authentication, RBAC, CSRF protection, and reverse-proxy TLS deployment templates.
