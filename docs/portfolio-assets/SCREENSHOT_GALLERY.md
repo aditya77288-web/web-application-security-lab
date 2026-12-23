@@ -1,0 +1,142 @@
+# SentinelX — Verified Portfolio Screenshot Gallery
+
+This gallery documents **15 genuine, high-resolution screenshots** of **SentinelX — Web Application Security Assessment & Hardening Lab**, curated for UK MSc Cyber Security portfolio review.
+
+- **Capture Method:** Real headless Chromium (`playwright-cli` v0.1.22) against the live local Express + SQLite application (`http://127.0.0.1:3000/`).
+- **Data Integrity:** Seeded baseline database (`ASM-JUICE-001`, `F-01`, `T-02`, `EV-ORIG-01..05`, `0` retests, `0` generated reports, `1` seeded activity log entry). No mock findings, fabricated CVSS assignments, or AI-generated images are used.
+- **Runtime Hygiene:** `0` console errors, `0` failed network requests, zero toasts or loading states, reduced motion enabled, and zero duplicate captures.
+- **Original Evidence Preservation:** All historical OWASP Juice Shop lab screenshots remain untouched inside [`evidence/`](../../evidence/) and all original/portfolio report documents remain untouched inside [`reports/`](../../reports/).
+
+For the technical capture inventory and viewport metadata table, see [`README.md`](README.md).
+
+---
+
+## 1. Application Overview
+
+### 01 — Executive Security Dashboard
+![01 — Executive Security Dashboard](screenshots/01-dashboard.png)
+
+- **File:** `screenshots/01-dashboard.png` (`1440×1843`, full page, Dark theme)
+- **Technical Description:** Main overview (`#overview`) rendering live SQLite KPI metrics, SVG severity distribution ring, remediation lifecycle bars, recent findings, assessment overview card, and workspace activity log at the clean seeded baseline.
+- **Cybersecurity Capability Demonstrated:** Centralized vulnerability posture reporting backed by real persistent metrics without hardcoded counts or inflated risk indicators.
+
+### 11 — System & Security Architecture
+![11 — System & Security Architecture](screenshots/11-security-architecture.png)
+
+- **File:** `screenshots/11-security-architecture.png` (`1280×790`, Dark canvas)
+- **Technical Description:** Four-layer SentinelX runtime architecture spanning the zero-build static client (`public/`), Express 4 security middleware and REST routers, domain/security services, and isolated persistence (`data/sentinelx.db`, `data/vault/`, `data/generated-reports/`).
+- **Note:** SentinelX does not include a separate in-app Architecture view; this PNG is rendered directly in Chromium from the repository's authentic vector diagram [`docs/architecture-diagram.svg`](../architecture-diagram.svg).
+- **Cybersecurity Capability Demonstrated:** Defense-in-depth system design with explicit trust boundaries, isolated storage outside `public/`, and honest disclosure of the local single-user architecture.
+
+### 12 — Dark Theme (Fluid Glass)
+![12 — Dark Theme (Fluid Glass)](screenshots/12-dark-theme.png)
+
+- **File:** `screenshots/12-dark-theme.png` (`1440×900`, above-the-fold viewport, Dark theme)
+- **Technical Description:** Above-the-fold dashboard capture in SentinelX's primary deep-navy/violet/cyan Fluid Glass dark theme, aligned frame-for-frame with the light theme capture below.
+- **Cybersecurity Capability Demonstrated:** Accessible high-contrast dark-mode analyst workspace built strictly with CSS custom properties, strict CSP, and zero `innerHTML` DOM construction.
+
+### 13 — Light Theme (Fluid Glass)
+![13 — Light Theme (Fluid Glass)](screenshots/13-light-theme.png)
+
+- **File:** `screenshots/13-light-theme.png` (`1440×900`, above-the-fold viewport, Light theme)
+- **Technical Description:** Identical viewport framing toggled to Light theme, showing translucent frosted surfaces, preserved legibility, and consistent KPI/chart geometry.
+- **Cybersecurity Capability Demonstrated:** Persisted theme preference handling and accessible presentation design suitable for prolonged technical review sessions.
+
+---
+
+## 2. Security Assessment
+
+### 02 — Assessment Overview & Scope Record
+![02 — Assessment Overview & Scope Record](screenshots/02-assessment-overview.png)
+
+- **File:** `screenshots/02-assessment-overview.png` (`1440×900`, Dark theme)
+- **Technical Description:** Assessments view displaying the open `ASM-JUICE-001` detail dialog with target URL (`http://localhost:3000` lab container reference), authorization confirmation status, scope, limitations, and linked findings.
+- **Cybersecurity Capability Demonstrated:** Authorized engagement governance requiring explicit written authorization confirmation and clear scoping boundaries before recording findings.
+
+### 03 — Findings Dashboard
+![03 — Findings Dashboard](screenshots/03-findings-dashboard.png)
+
+- **File:** `screenshots/03-findings-dashboard.png` (`1440×900`, Dark theme)
+- **Technical Description:** Findings workspace listing the two preserved historical records — `F-01` (*Database Error Detail Disclosure / Potential SQL Injection*, `Medium`, **Provisional**, unscored) and `T-02` (*Basic Cross-Site Scripting (XSS) Checks*, `Informational`, **Not Demonstrated**, unscored) — with single-row search and filter controls.
+- **Cybersecurity Capability Demonstrated:** Evidentiary discipline that distinguishes provisional anomalies and negative test results from confirmed exploitable vulnerabilities.
+
+### 04 — Finding Details & Classification Modal
+![04 — Finding Details & Classification Modal](screenshots/04-finding-details.png)
+
+- **File:** `screenshots/04-finding-details.png` (`1440×900`, Dark theme)
+- **Technical Description:** Expanded detail view for `F-01` showing OWASP Top 10 `A05:2021` and `CWE-209` classification metadata, explicitly unscored CVSS state, technical rationale, and direct links to `Evidence-01` and the isolated SQL Lab.
+- **Cybersecurity Capability Demonstrated:** Structured vulnerability taxonomy (OWASP/CWE), traceability from finding to raw evidence, and refusal to fabricate unverified CVSS scores.
+
+---
+
+## 3. Evidence and Retesting
+
+### 05 — Evidence Vault (Integrity-Tracked Storage)
+![05 — Evidence Vault (Integrity-Tracked Storage)](screenshots/05-evidence-vault.png)
+
+- **File:** `screenshots/05-evidence-vault.png` (`1440×1380`, full page, Dark theme)
+- **Technical Description:** Evidence Vault grid displaying all five immutable original lab screenshots (`EV-ORIG-01..05`) with MIME tags, SHA-256 digests, finding/assessment linkage, and Inspect/Download/Verify actions.
+- **Cybersecurity Capability Demonstrated:** Tamper-evident evidence chain-of-custody using SHA-256 hashing, magic-byte/MIME validation, UUIDv4 `0o600` isolation outside `public/`, and symlink refusal.
+
+### 06 — Vulnerability Retesting Center
+![06 — Vulnerability Retesting Center](screenshots/06-retesting-center.png)
+
+- **File:** `screenshots/06-retesting-center.png` (`1440×1094`, full page, Dark theme)
+- **Technical Description:** Retesting Center presenting outcome summary cards (`0` across all states at baseline), workflow progression (`Open → In Remediation → Retest Pending → Verified Fixed`), filter toolbar, and honest empty-state notice confirming the original OWASP Juice Shop lab was not patched or retested.
+- **Cybersecurity Capability Demonstrated:** Gated remediation verification requiring distinct after-test evidence and locked closing retest records before a finding can become `Verified Fixed`.
+
+---
+
+## 4. Reporting
+
+### 07 — Reports Dashboard
+![07 — Reports Dashboard](screenshots/07-reports-dashboard.png)
+
+- **File:** `screenshots/07-reports-dashboard.png` (`1440×975`, full page, Dark theme)
+- **Technical Description:** Dedicated Reports view showing generated report counters, search/assessment/format/sort filter bar, clean empty baseline state, `+ Generate Report` trigger, and the protected immutable original `.docx` archive card.
+- **Cybersecurity Capability Demonstrated:** Versioned, auditable security deliverable management with SHA-256 integrity tracking and separation between newly generated snapshots and historical baseline reports.
+
+### 08 — Sandboxed HTML Report Live Preview
+![08 — Sandboxed HTML Report Live Preview](screenshots/08-report-preview.png)
+
+- **File:** `screenshots/08-report-preview.png` (`1440×900`, Dark shell / print report frame)
+- **Technical Description:** Live unsaved HTML snapshot rendered directly from current SQLite records inside a script-disabled `<iframe sandbox="">` modal, displaying the executive cover page with assessment reference `ASM-JUICE-001`.
+- **Cybersecurity Capability Demonstrated:** Safe in-app preview of untrusted/dynamic HTML report output using strict Content Security Policy, HTML/CSS escaping, and iframe sandboxing alongside print-ready A4 layout.
+
+---
+
+## 5. Security Testing
+
+### 09 — FIRST CVSS v3.1 Base Score Calculator
+![09 — FIRST CVSS v3.1 Base Score Calculator](screenshots/09-cvss-calculator.png)
+
+- **File:** `screenshots/09-cvss-calculator.png` (`1440×1391`, full page, Dark theme)
+- **Technical Description:** Interactive server-authoritative FIRST CVSS v3.1 Base Score Calculator showing vector parsing, base metric toggles, Roundup calculation sub-scores (Impact, Exploitability, Scope multiplier, metric weights), and explicit manual review warning.
+- **Note:** Displays the built-in **`SQLi / RCE example (9.8)` reference preset** (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H`) purely to demonstrate calculator functionality. This score is **not assigned** to `F-01`, `T-02`, or any assessment finding.
+- **Cybersecurity Capability Demonstrated:** Standardized quantitative vulnerability severity modeling with authoritative server-side calculation and guidance against speculative scoring.
+
+### 10 — SQL Injection Prevention Lab
+![10 — SQL Injection Prevention Lab](screenshots/10-sql-injection-comparison.png)
+
+- **File:** `screenshots/10-sql-injection-comparison.png` (`1440×1891`, full page, Dark theme)
+- **Technical Description:** Side-by-side comparison studio contrasting string-concatenated SQL against parameterized prepared statements (`?` placeholders). Shows the interactive test lookup (`bob`) above the full baseline script output (`"alice"` normal query and `"' OR '1'='1' --"` logic-manipulation demonstration) plus the read-only link to `scripts/secure_sql_demo.py`.
+- **Note:** Executes strictly against an isolated in-memory/demo table (`alice`, `bob`, `charlie`) — it is **not** connected to OWASP Juice Shop or `data/sentinelx.db` assessment records.
+- **Cybersecurity Capability Demonstrated:** Practical understanding of SQL injection root causes and defensive remediation via parameterized queries.
+
+---
+
+## 6. Responsive Interface
+
+### 14 — Tablet Responsive Layout
+![14 — Tablet Responsive Layout](screenshots/14-tablet-responsive.png)
+
+- **File:** `screenshots/14-tablet-responsive.png` (`768×1024`, viewport capture, Dark theme)
+- **Technical Description:** Tablet breakpoint adapting the KPI grid, centered severity ring, stacked actions, and pinned bottom navigation dock cleanly within `768px` width with zero horizontal overflow.
+- **Cybersecurity Capability Demonstrated:** Clean responsive engineering enabling comfortable triage and review across tablet form factors without losing navigation access.
+
+### 15 — Mobile Responsive Layout
+![15 — Mobile Responsive Layout](screenshots/15-mobile-responsive.png)
+
+- **File:** `screenshots/15-mobile-responsive.png` (`390×844`, viewport capture, Dark theme)
+- **Technical Description:** Mobile breakpoint stacking dashboard controls and metrics cleanly with all 8 bottom dock navigation buttons (`Dash`, `Scope`, `Finds`, `Vault`, `Retest`, `Rpts`, `Tools`, `Arch`) fitting without clipping or horizontal scrolling.
+- **Cybersecurity Capability Demonstrated:** Mobile-ready usability and careful layout engineering across small viewports while maintaining readable typography and touch targets.

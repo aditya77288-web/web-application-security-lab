@@ -12,7 +12,7 @@ A local, security-hardened web application security assessment, vulnerability tr
 - **[Academic Project Overview (UK MSc Portfolio)](docs/PROJECT_OVERVIEW.md)**
 - **[Technical Portfolio Summary & CV/LinkedIn Copy](docs/PORTFOLIO_SUMMARY.md)**
 - **[Deployment Readiness Review](docs/DEPLOYMENT_READINESS.md)**
-- **[Portfolio Screenshot Plan](docs/portfolio-assets/README.md)**
+- **[Portfolio Screenshot Gallery](docs/portfolio-assets/SCREENSHOT_GALLERY.md)** ([Inventory](docs/portfolio-assets/README.md))
 
 ---
 
@@ -66,7 +66,7 @@ web-application-security-lab/
 ├── .gitignore                     # Excludes node_modules, /data/, *.db*, .env
 ├── SECURITY.md                    # Security controls & honest limitations
 ├── docs/                          # Architecture SVG, data flows, academic & portfolio docs
-│   └── portfolio-assets/          # Manual screenshot capture plan (no fabricated shots)
+│   └── portfolio-assets/          # Verified 15-screenshot gallery & inventory
 ├── package.json                   # Scripts, engines (>=22.13.0), express & pdfkit
 ├── package-lock.json              # Synchronized npm lockfile
 ├── bun.lock                       # Existing Bun lockfile (preserved)
@@ -254,11 +254,11 @@ Latest verified suite run: **`56` tests across `16` suites — `56` passed, `0` 
 
 ## 19. Screenshots
 
-No automated UI screenshots have been captured yet because headless browser automation (Playwright) is intentionally postponed in this environment. No mock or fabricated screenshots are included.
+A curated set of **15 verified portfolio screenshots** is available in **[docs/portfolio-assets/SCREENSHOT_GALLERY.md](docs/portfolio-assets/SCREENSHOT_GALLERY.md)** (inventory: **[docs/portfolio-assets/README.md](docs/portfolio-assets/README.md)**), covering the dashboard, architecture diagram, dark/light themes, assessments, findings, Evidence Vault, retesting center, reports & sandboxed preview, CVSS v3.1 calculator, SQL injection lab, and tablet/mobile layouts.
 
-See **[docs/portfolio-assets/README.md](docs/portfolio-assets/README.md)** for the 10-shot manual capture checklist covering the dashboard, assessments, findings, CVSS calculator, Evidence Vault, retesting center, reports dashboard, PDF preview, light theme, and dark mobile theme.
+![SentinelX Executive Security Dashboard](docs/portfolio-assets/screenshots/01-dashboard.png)
 
-*(The five original historical lab screenshots remain preserved inside `evidence/`.)*
+*(Fourteen frames are genuine Playwright Chromium captures of the live app; `11-security-architecture.png` renders [`docs/architecture-diagram.svg`](docs/architecture-diagram.svg). The five original historical lab screenshots remain untouched inside `evidence/`.)*
 
 ## 20. Limitations & Future Improvements
 
@@ -270,11 +270,11 @@ See **[docs/portfolio-assets/README.md](docs/portfolio-assets/README.md)** for t
 - **Dynamic DOCX export**: Out of scope; the preserved original `.docx` remains downloadable verbatim.
 - **Runtime warning**: Built-in `node:sqlite` emits a standard `ExperimentalWarning` in Node.js 22.x.
 - **Root-level duplicate artifacts**: Original root copies of the 5 PNGs and `.docx` remain intentionally untouched (verified byte-identical by SHA-256) to preserve historical repository structure.
-- **Manual browser verification pending**: Visual/interactive testing and portfolio screenshots are postponed.
+- **Manual assistive-tech verification pending**: Automated Playwright Chromium captures and checks are completed, but manual screen-reader verification has not been performed.
 
 ### Planned Future Improvements
 - Add proper session-based authentication, RBAC, CSRF protection, and reverse-proxy TLS deployment templates.
 - Support PostgreSQL persistence for concurrent multi-user deployments.
 - Add optional normalized import of external tool outputs (e.g., SARIF / OWASP ZAP) while preserving manual verification gates.
-- Add automated Playwright end-to-end visual/accessibility tests and capture portfolio screenshots.
+- Add CI-integrated Playwright end-to-end regression and visual diff checks.
 - Add optional malware scanning and detached digital signatures for exported reports.

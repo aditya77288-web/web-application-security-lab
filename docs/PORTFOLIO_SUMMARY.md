@@ -57,7 +57,7 @@
 - Single-user local architecture (no built-in authentication, RBAC, TLS, or rate limiting).
 - Not independently penetration-tested or externally certified.
 - Original OWASP Juice Shop lab scope covered one search endpoint and two basic XSS checks.
-- Automated browser/visual testing (Playwright) and portfolio screenshots have not yet been captured.
+- 15 verified Playwright Chromium portfolio screenshots are available in `docs/portfolio-assets/SCREENSHOT_GALLERY.md`; manual screen-reader verification and CI-integrated visual regression checks are not yet implemented.
 - Uses Node.js built-in `node:sqlite`, which emits an experimental runtime warning in Node 22.x.
 
 ---

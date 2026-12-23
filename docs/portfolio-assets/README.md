@@ -1,32 +1,40 @@
 # Portfolio Assets & Verified Screenshot Inventory
 
-All **11 application UI screenshots** below were captured from a live local SentinelX instance (`http://127.0.0.1:3000/`) using real headless Chromium (`playwright-cli` v0.1.22) and visually inspected. Original lab evidence screenshots remain separately preserved in `evidence/`.
+All **15 portfolio screenshots** below are stored in `docs/portfolio-assets/screenshots/`. Fourteen are genuine captures of the live local SentinelX application (`http://127.0.0.1:3000/`) taken with real headless Chromium (`playwright-cli` v0.1.22); `11-security-architecture.png` is rendered directly in Chromium from the repository's authentic vector diagram [`docs/architecture-diagram.svg`](../architecture-diagram.svg) because SentinelX does not have a separate in-app Architecture view.
 
-See [`docs/BROWSER_QA_REPORT.md`](../BROWSER_QA_REPORT.md) for the full executed QA test matrix, CSP/accessibility checks, defects fixed, and known limitations.
+- **Visual Gallery:** See **[`SCREENSHOT_GALLERY.md`](SCREENSHOT_GALLERY.md)** for full embedded previews, technical descriptions, and cybersecurity capabilities demonstrated.
+- **Historical QA Record:** See [`docs/BROWSER_QA_REPORT.md`](../BROWSER_QA_REPORT.md) for the earlier browser QA test matrix, CSP/accessibility checks, and fixed UI defects.
+- **Original Lab Evidence:** Preserved separately and unchanged inside [`evidence/`](../../evidence/).
 
 ---
 
 ## Verified Screenshot Inventory (`docs/portfolio-assets/screenshots/`)
 
-| # | Filename | View / State | Theme | Viewport | Status |
-| - | -------- | ------------ | ----- | -------- | ------ |
-| 1 | `screenshots/01-dashboard-dark.png` | Main Dashboard (`#overview`) showing live KPI metrics, SVG severity ring, remediation bars, aligned Recent Activity button, and no hidden error bar | Dark | `1440×900` (full page) | Verified & inspected |
-| 2 | `screenshots/02-assessment-details.png` | Assessments view with `ASM-JUICE-001` detail modal open (scope, authorization status, linked findings) | Dark | `1440×900` | Verified & inspected |
-| 3 | `screenshots/03-findings-dashboard.png` | Findings view showing `F-01` (`Provisional`), `T-02` (`Not Demonstrated`), and single-row search/filter toolbar | Dark | `1440×900` (full page) | Verified & inspected |
-| 4 | `screenshots/04-evidence-vault.png` | Evidence Vault grid displaying all 5 immutable originals (`EV-ORIG-01..05`), MIME tags, SHA-256 digests, and Inspect/Download actions | Dark | `1440×900` (full page) | Verified & inspected |
-| 5 | `screenshots/05-retesting-center.png` | Retesting Center showing summary metrics and honest empty baseline state | Dark | `1440×900` (full page) | Verified & inspected |
-| 6 | `screenshots/06-reports-dashboard.png` | Reports Dashboard with right-aligned action buttons, single-row filter bar, and preserved original `.docx` card | Dark | `1440×900` (full page) | Verified & inspected |
-| 7 | `screenshots/07-report-preview.png` | Sandboxed HTML Report Live Preview modal (`iframe[sandbox=""]` loaded via CSP-scoped `GET /api/v1/reports/preview`) showing dark executive cover page after striping/CSP fixes | Dark shell / Print report | `1440×900` | Verified & inspected |
-| 8 | `screenshots/08-cvss-calculator.png` | Tools → FIRST CVSS v3.1 Base Score Calculator with live vector, score orb, weights, and manual review note | Dark | `1440×900` (full page) | Verified & inspected |
-| 9 | `screenshots/09-dashboard-light.png` | Main Dashboard toggled to **Light theme** demonstrating translucent frosted Fluid Glass surfaces | Light | `1440×900` (full page) | Verified & inspected |
-| 10 | `screenshots/10-tablet-dashboard.png` | Responsive **Dark theme** tablet layout with zero horizontal overflow | Dark | `768×1024` (full page) | Verified & inspected |
-| 11 | `screenshots/11-mobile-dashboard-dark.png` | Responsive **Dark theme** mobile layout with zero horizontal overflow and all 8 bottom dock buttons fitting cleanly | Dark | `390×844` (full page) | Verified & inspected |
+| # | Filename | Section | View / State | Theme | Dimensions | Capture Mode |
+| - | -------- | ------- | ------------ | ----- | ---------- | ------------ |
+| 01 | `screenshots/01-dashboard.png` | Application Overview | Executive Security Dashboard (`#overview`) at clean seeded baseline | Dark | `1440×1843` | Full page |
+| 02 | `screenshots/02-assessment-overview.png` | Security Assessment | Assessments view with `ASM-JUICE-001` detail dialog open | Dark | `1440×900` | Viewport |
+| 03 | `screenshots/03-findings-dashboard.png` | Security Assessment | Findings list showing `F-01` (`Provisional`) and `T-02` (`Not Demonstrated`) | Dark | `1440×900` | Viewport |
+| 04 | `screenshots/04-finding-details.png` | Security Assessment | `F-01` detail modal (`A05:2021`, `CWE-209`, unscored CVSS, evidence/lab links) | Dark | `1440×900` | Viewport |
+| 05 | `screenshots/05-evidence-vault.png` | Evidence & Retesting | Evidence Vault grid displaying `EV-ORIG-01..05` with SHA-256 digests | Dark | `1440×1380` | Full page |
+| 06 | `screenshots/06-retesting-center.png` | Evidence & Retesting | Retesting Center summary metrics and honest empty baseline state | Dark | `1440×1094` | Full page |
+| 07 | `screenshots/07-reports-dashboard.png` | Reporting | Reports Dashboard, filters, empty history, and protected original `.docx` card | Dark | `1440×975` | Full page |
+| 08 | `screenshots/08-report-preview.png` | Reporting | Sandboxed HTML Report Live Preview (`iframe[sandbox=""]`) cover page | Dark shell / Print report | `1440×900` | Viewport |
+| 09 | `screenshots/09-cvss-calculator.png` | Security Testing | FIRST CVSS v3.1 Calculator showing built-in `9.8` reference preset (unassigned) | Dark | `1440×1391` | Full page |
+| 10 | `screenshots/10-sql-injection-comparison.png` | Security Testing | Isolated SQL Injection Prevention Lab (`bob` + baseline `alice` / `' OR '1'='1' --`) | Dark | `1440×1891` | Full page |
+| 11 | `screenshots/11-security-architecture.png` | Application Overview | Authentic `docs/architecture-diagram.svg` rendered on matching dark canvas | Dark | `1280×790` | SVG render |
+| 12 | `screenshots/12-dark-theme.png` | Application Overview | Above-the-fold Dashboard in **Dark theme** (paired for theme comparison) | Dark | `1440×900` | Viewport |
+| 13 | `screenshots/13-light-theme.png` | Application Overview | Above-the-fold Dashboard in **Light theme** (paired for theme comparison) | Light | `1440×900` | Viewport |
+| 14 | `screenshots/14-tablet-responsive.png` | Responsive Interface | Responsive tablet layout with pinned bottom dock & zero overflow | Dark | `768×1024` | Viewport |
+| 15 | `screenshots/15-mobile-responsive.png` | Responsive Interface | Responsive mobile layout with all 8 dock icons visible & zero overflow | Dark | `390×844` | Viewport |
 
 ---
 
 ## Capture & Hygiene Notes
 
-- No screenshots were fabricated or mocked; every capture comes directly from the running Express + SQLite SentinelX workspace.
-- In full-page captures (`10-tablet-dashboard.png`, `11-mobile-dashboard-dark.png`), Chromium stitches the `position: fixed` bottom dock at the initial viewport height rather than the document footer.
-- `09-dashboard-light.png`, `10-tablet-dashboard.png`, and `11-mobile-dashboard-dark.png` show two transient `RPT-84E7DA23` audit log entries from the live generate/verify/delete QA test run (removed from `data/sentinelx.db` afterward so the runtime database remains at the clean seeded baseline).
-- Temporary `.playwright-cli/` artifacts are removed after QA so only genuine documentation and PNG screenshots remain in `docs/portfolio-assets/`.
+- Zero console errors and zero failed network requests occurred across all live captures.
+- Mouse cursor was parked at `(0, 0)`, focus was blurred, reduced motion was enabled, and toast regions were cleared before capturing so frames show clean neutral states.
+- `14-tablet-responsive.png` and `15-mobile-responsive.png` use viewport captures (`fullPage: false`) so the `position: fixed` bottom dock renders cleanly pinned to the viewport bottom.
+- `09-cvss-calculator.png` demonstrates the calculator using its built-in `SQLi / RCE example (9.8)` reference preset; neither `F-01` nor `T-02` has an assigned CVSS score.
+- `10-sql-injection-comparison.png` runs solely against an isolated demo SQLite table mirroring `scripts/secure_sql_demo.py`, not OWASP Juice Shop or `data/sentinelx.db`.
+- No screenshots were fabricated or AI-generated. Previous 11-shot filenames have been replaced cleanly, and temporary `.playwright-cli/` artifacts are removed after verification.
