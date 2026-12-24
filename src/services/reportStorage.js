@@ -40,7 +40,8 @@ export async function writeGeneratedReportFile(reportsDir, format, buffer) {
     throw new Error('Unsupported report format');
   }
   const safeExt = format === 'html' ? '.html' : '.pdf';
-  await fs.mkdir(reportsDir, { recursive: true });
+  // Generated assessment reports may contain sensitive findings and evidence.
+  await fs.mkdir(reportsDir, { recursive: true, mode: 0o700 });
   const storageFilename = `${crypto.randomUUID()}${safeExt}`;
   const targetPath = resolveSafeReportPath(reportsDir, storageFilename);
   if (!targetPath) {
