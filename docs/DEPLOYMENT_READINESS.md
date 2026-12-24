@@ -1,7 +1,7 @@
 # SentinelX — Deployment Readiness Review
 
 > **Verdict: NOT READY for public internet or multi-user production deployment.**  
-> SentinelX is safe and ready for **local, single-user demonstration and portfolio review** on a trusted loopback interface or isolated lab network.
+> SentinelX is suitable for **local, single-user demonstration and portfolio review only when bound to the loopback interface**. Do not expose the unauthenticated application to an isolated shared network or public network.
 
 ---
 
@@ -21,9 +21,9 @@
 | **Logging Behavior** | Minimal stdout startup message (`server.js`) and `console.error` of `err?.message` on unhandled `500` errors (`errorHandler.js`). No secret or payload logging. | Basic | Add structured JSON access/audit logging (with PII/secret redaction) and log rotation for hosted environments. |
 | **Dependency Configuration** | Only 2 runtime dependencies (`express ^4.21.2`, `pdfkit ^0.21.0`). Synchronized `package-lock.json` passes `npm ci`; `npm audit` reports `0` vulnerabilities. `engines.node >= 22.13.0`. | Ready | Keep automated CI & Dependabot/renovate updates enabled. |
 | **Accessibility Regression** | Playwright + axe-core, contrast, keyboard, runtime, and responsive checks run in CI across 17 UI states. | Automated baseline | Continue manual NVDA/VoiceOver testing and formal WCAG review. |
-| **Authentication & RBAC** | **Not implemented** (single-user local workspace). | **BLOCKER** | Keep the service loopback-only. A public or multi-user product requires a separately designed identity provider, session lifecycle, account ownership model, authorization policy, recovery process, and security review; do not treat the local workspace as production-ready. |
+| **Authentication & RBAC** | **Not implemented** (single-user local workspace). | Out of scope for current local demonstration | Keep the service loopback-only. A public or multi-user product requires a separately designed identity provider, session lifecycle, account ownership model, authorization policy, recovery process, and security review; do not treat the local workspace as production-ready. |
 | **Rate Limiting & Abuse Controls** | In-process per-IP API limiter (default 300 requests/minute), `429` response and `Retry-After`; existing JSON `64kb` and upload `5MB` caps remain. | Partial (single process) | Replace with a shared limiter at a trusted gateway or shared datastore before multi-instance/public deployment; configure endpoint-specific budgets and quotas. |
-| **Transport Security (TLS)** | Plain HTTP listener only; no HSTS is emitted by the app. | **BLOCKER** | Configure TLS 1.2+ and HTTP→HTTPS redirects plus HSTS at a trusted reverse proxy before any network deployment. |
+| **Transport Security (TLS)** | Plain HTTP listener only; no HSTS is emitted by the app. | Out of scope for loopback-only demo | Configure TLS 1.2+ and HTTP→HTTPS redirects plus HSTS at a trusted reverse proxy before any network deployment. |
 
 ---
 
@@ -64,7 +64,7 @@ cp .env.example .env   # optional; defaults work out of the box
 npm start
 ```
 
-Open `http://127.0.0.1:3000`. SentinelX defaults to loopback-only binding (`HOST=127.0.0.1`). For a controlled container environment where an external proxy forwards traffic, set `HOST=0.0.0.0` explicitly.
+Open `http://127.0.0.1:3000`. SentinelX defaults to loopback-only binding (`HOST=127.0.0.1`). For this project's local academic demonstration, keep the loopback default and do not set `HOST=0.0.0.0`. Any network-facing deployment requires a separate security design and review first.
 
 Note that HTML previews of archived PDF reports (`GET /api/v1/reports/:id/preview?mode=html`) are **live re-renders** from current SQLite data (labeled with warning banners and `X-SentinelX-Preview-Mode: live-rerender`); download and verify the archived PDF for exact historical integrity.
 
