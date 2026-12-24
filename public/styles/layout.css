@@ -268,8 +268,14 @@ body {
 }
 
 .nav-tab.is-active {
-  color: var(--text-primary);
+  color: #ffffff;
+  background: #1f3a5f;
   font-weight: 600;
+}
+
+:root[data-theme="light"] .nav-tab.is-active {
+  color: #1e3a5f;
+  background: #dbeafe;
 }
 
 .nav-actions {
