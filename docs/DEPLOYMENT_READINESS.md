@@ -17,14 +17,21 @@
 | **Production Start Command** | `npm start` → `node server.js` (defaults to **`127.0.0.1:3000`**; explicit `HOST=0.0.0.0` supported for controlled containers; graceful `SIGTERM`/`SIGINT` SQLite close). | Ready (local) | Set `HOST=0.0.0.0` only inside isolated/proxied container environments; never expose unauthenticated port `3000` publicly. |
 | **Error Handling** | `src/middleware/errorHandler.js` returns safe `{ error, code }` JSON without stack traces or internal paths; handles `400`, `404`, `405`, `413`, `500`. | Ready | Add structured error reporting/correlation IDs if operated in production. |
 | **Security Headers & Fonts** | Strict `'self'` CSP (incl. `frame-ancestors 'self'`, zero Google Fonts domains), `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `x-powered-by` disabled; self-hosted Apache-2.0 `JetBrains Mono` + system sans-serif fallback. | Partial | Add **HSTS** and **TLS termination** at a reverse proxy (Caddy/Nginx/Cloud load balancer). |
-| **Health Check Endpoint** | `GET /api/health` returns `200` with `{ status: 'ok', service: 'sentinelx-web-lab', timestamp }`. | Ready (basic) | Note: `/api/health` does not currently run a SQLite `SELECT 1` readiness probe; add a DB check if used by orchestrators. |
+| **Health Check Endpoint** | `GET /api/health` executes SQLite `SELECT 1` and returns `503` if the database readiness check fails. | Ready (basic) | Add external dependency checks only if new dependencies are introduced. |
 | **Logging Behavior** | Minimal stdout startup message (`server.js`) and `console.error` of `err?.message` on unhandled `500` errors (`errorHandler.js`). No secret or payload logging. | Basic | Add structured JSON access/audit logging (with PII/secret redaction) and log rotation for hosted environments. |
 | **Dependency Configuration** | Only 2 runtime dependencies (`express ^4.21.2`, `pdfkit ^0.21.0`). Synchronized `package-lock.json` passes `npm ci`; `npm audit` reports `0` vulnerabilities. `engines.node >= 22.13.0`. | Ready | Keep automated CI & Dependabot/renovate updates enabled. |
-| **Authentication & RBAC** | **Not implemented** (single-user local workspace). | **BLOCKER** | Must implement strong authentication, session management, CSRF protection, and role-based access control before any public or multi-user exposure. |
-| **Rate Limiting & Abuse Controls** | **Not implemented** (local JSON `64kb` and upload `5MB` caps exist). | **BLOCKER** | Add per-IP/user rate limiting (especially on `/api/v1/reports/generate`, `/api/v1/reports/preview`, and `/api/v1/evidence/upload`) before exposing to untrusted traffic. |
-| **Transport Security (TLS)** | Plain HTTP listener only. | **BLOCKER** | Enforce HTTPS/TLS 1.2+ and HTTP→HTTPS redirects at a reverse proxy. |
+| **Accessibility Regression** | Playwright + axe-core, contrast, keyboard, runtime, and responsive checks run in CI across 17 UI states. | Automated baseline | Continue manual NVDA/VoiceOver testing and formal WCAG review. |
+| **Authentication & RBAC** | **Not implemented** (single-user local workspace). | **BLOCKER** | Keep the service loopback-only. A public or multi-user product requires a separately designed identity provider, session lifecycle, account ownership model, authorization policy, recovery process, and security review; do not treat the local workspace as production-ready. |
+| **Rate Limiting & Abuse Controls** | In-process per-IP API limiter (default 300 requests/minute), `429` response and `Retry-After`; existing JSON `64kb` and upload `5MB` caps remain. | Partial (single process) | Replace with a shared limiter at a trusted gateway or shared datastore before multi-instance/public deployment; configure endpoint-specific budgets and quotas. |
+| **Transport Security (TLS)** | Plain HTTP listener only; no HSTS is emitted by the app. | **BLOCKER** | Configure TLS 1.2+ and HTTP→HTTPS redirects plus HSTS at a trusted reverse proxy before any network deployment. |
 
 ---
+
+## Additional Request Protections
+
+- State-changing requests reject `Sec-Fetch-Site: cross-site` and mismatched `Origin` / `Referer` host values. Requests from non-browser clients that omit both headers remain supported. This is a browser CSRF mitigation, not a substitute for authenticated sessions and synchronizer tokens in a future multi-user application.
+- API requests are subject to an in-process per-IP fixed-window rate limit (default 300/minute). It is intentionally not described as production-grade distributed abuse protection: counters reset on restart and are not shared across instances.
+- `GET /api/health` performs a SQLite `SELECT 1` readiness probe and returns HTTP 503 if the database check fails.
 
 ## Why Public Deployment Is Currently Unsafe
 
@@ -50,7 +57,7 @@ cd web-application-security-lab
 npm ci
 
 # 3. Verify integrity before starting
-npm run lint && npm run build && npm test && npm run a11y
+npm run lint && npm run build && npm test && npx playwright install chromium && npm run a11y
 
 # 4. Run locally (data is created under ./data/, gitignored)
 cp .env.example .env   # optional; defaults work out of the box

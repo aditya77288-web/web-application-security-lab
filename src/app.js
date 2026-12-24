@@ -4,6 +4,7 @@ import path from 'node:path';
 import { getGeneratedReportsDir, getVaultDir, PUBLIC_DIR } from './config/paths.js';
 import { errorHandler, notFoundApiHandler } from './middleware/errorHandler.js';
 import { securityHeaders } from './middleware/securityHeaders.js';
+import { createApiRateLimiter, sameOriginMutationGuard } from './middleware/requestProtection.js';
 import { createAssessmentsRouter } from './routes/assessments.js';
 import { cvssRouter } from './routes/cvss.js';
 import { createDashboardRouter } from './routes/dashboard.js';
@@ -96,6 +97,17 @@ export function createApp(options = {}) {
   app.locals.reportsDir = reportsDir;
 
   app.use(securityHeaders);
+  app.use(createApiRateLimiter(options.rateLimitOptions));
+  app.use(sameOriginMutationGuard);
+
+  app.get('/api/health', (_req, res) => {
+    try {
+      store.checkHealth();
+      return res.json({ status: 'ok', service: 'sentinelx-web-lab', checks: { database: 'ok' }, timestamp: new Date().toISOString() });
+    } catch {
+      return res.status(503).json({ status: 'unavailable', service: 'sentinelx-web-lab', checks: { database: 'failed' }, timestamp: new Date().toISOString() });
+    }
+  });
 
   // express.json only parses JSON Content-Types; multipart/form-data upload streams remain untouched
   app.use(express.json({ limit: '64kb', strict: true }));

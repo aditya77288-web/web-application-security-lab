@@ -2238,12 +2238,19 @@ export function createStore(dbPath = getDbPath()) {
     }
   }
 
+  function checkHealth() {
+    const result = db.prepare('SELECT 1 AS ok').get();
+    if (result?.ok !== 1) throw new Error('SQLite readiness check failed');
+    return true;
+  }
+
   function close() {
     db.close();
   }
 
   return {
     dbPath,
+    checkHealth,
     listAssessments,
     getAssessmentById,
     getAssessmentHistory,

@@ -174,7 +174,7 @@ Full technical details and limitations are documented in **[SECURITY.md](SECURIT
 - **XSS & clickjacking prevention**: Zero `innerHTML` in `public/js/`, strict `'self'` CSP (`frame-ancestors 'self'`, `style-src 'self'`, `font-src 'self'`, zero Google Fonts domains), `X-Frame-Options: SAMEORIGIN`, HTML + CSS-string escaping in reports, zero `<script>` tags in generated HTML, and `<iframe sandbox="" src="...">` previews served with a dedicated `HTML_PREVIEW_CSP` header.
 - **Self-hosted fonts**: Apache-2.0 `JetBrains Mono` (400/500) served locally from `public/fonts/` paired with a system sans-serif fallback stack (`Plus Jakarta Sans` removed to eliminate external requests).
 - **Secure file & report handling**: Custom bounded streaming multipart parser, magic-byte/MIME/extension agreement, dangerous-content rejection, UUIDv4 filenames (`0o600`, `flag: 'wx'`) outside `public/`, `path.resolve` boundary checks, `fs.lstat()` symlink refusal, sanitized download filenames, SHA-256 verification, and explicit live-re-render warnings on archived PDF `?mode=html` previews.
-- **HTTP hardening & errors**: Default loopback binding (`127.0.0.1`), `TRUST_PROXY=false` default (validated allowlist/hop-count helper rejecting unconditional `true`), `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
+- **HTTP hardening & errors**: Default loopback binding (`127.0.0.1`), `TRUST_PROXY=false` default (validated allowlist/hop-count helper rejecting unconditional `true`), same-origin/Fetch Metadata checks for state-changing requests, in-process per-IP API rate limiting (`300/minute` default), SQLite readiness probe, `x-powered-by` disabled, `nosniff`, `Referrer-Policy`, `Permissions-Policy`, `CORP: same-origin`, `Cache-Control: no-store` on `/api/*`, `64kb` JSON cap, `405` fallback enforcement, and safe JSON errors without stack disclosure.
 
 ## 11. Vulnerability Assessment Methodology
 
@@ -283,5 +283,5 @@ A curated set of **15 verified portfolio screenshots** is available in **[docs/p
 - Add proper session-based authentication, RBAC, CSRF protection, and reverse-proxy TLS deployment templates.
 - Support PostgreSQL persistence for concurrent multi-user deployments.
 - Add optional normalized import of external tool outputs (e.g., SARIF / OWASP ZAP) while preserving manual verification gates.
-- Add CI-integrated Playwright end-to-end regression and visual diff checks.
+- Add full end-to-end visual-diff regression snapshots and manual screen-reader testing.
 - Add optional malware scanning and detached digital signatures for exported reports.

@@ -127,7 +127,12 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 
 ---
 
-## 10. Error Handling
+## 10. Request Origin & Rate Protection
+
+- State-changing requests (`POST`, `PUT`, `PATCH`, `DELETE`) reject browser Fetch Metadata marked `cross-site` and reject mismatched or malformed `Origin` / fallback `Referer` host values. Non-browser clients with neither header are allowed for local automation. This is a CSRF mitigation for browser requests, not a replacement for CSRF tokens bound to authenticated sessions in a future multi-user design.
+- API requests use an in-process per-IP fixed-window limiter (default 300 requests/minute), returning `429 RATE_LIMITED` and `Retry-After`. It resets on process restart and is not shared between instances; a public or horizontally scaled deployment must use a trusted gateway or shared limiter with endpoint-specific quotas.
+
+## 11. Error Handling
 
 - `src/middleware/errorHandler.js` intercepts malformed JSON (`400 INVALID_JSON`), oversized payloads (`413 PAYLOAD_TOO_LARGE`), intentional `AppError` instances (`4xx`), and unexpected server failures (`500 INTERNAL_ERROR`).
 - API error responses return consistent `{ error, code }` JSON without stack traces, SQL errors, or internal filesystem paths.
@@ -135,7 +140,7 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 
 ---
 
-## 11. Database Transactions & Audit Integrity
+## 12. Database Transactions & Audit Integrity
 
 - `data/sentinelx.db` enables `PRAGMA foreign_keys = ON` and `PRAGMA journal_mode = WAL`.
 - Multi-step operations (creating/deleting assessments, transitioning finding statuses, linking retests, recording report history) execute inside explicit SQLite transactions (`BEGIN` / `COMMIT` / `ROLLBACK`).
@@ -143,19 +148,19 @@ Applied globally in `src/middleware/securityHeaders.js` (plus `app.disable('x-po
 
 ---
 
-## 12. Known Security Limitations
+## 13. Known Security Limitations
 
 1. **No authentication or RBAC**: SentinelX is designed strictly as a **local, single-user** application. Anyone who can reach the listening port can read, modify, upload, generate, and delete records.
 2. **No TLS/HTTPS**: The built-in Express listener serves plain HTTP.
-3. **No rate limiting or CSRF tokens**: Appropriate only on trusted loopback/local networks; both would be required prior to multi-user or network exposure.
+3. **No authentication, RBAC, or authenticated-session CSRF tokens**: Origin/Fetch Metadata checks and the in-process rate limiter are defense-in-depth only; a multi-user deployment still requires a designed identity/session/authorization model and shared production abuse controls.
 4. **No antivirus/malware scanning engine**: Upload controls rely on strict allowlisting, magic-byte validation, dangerous-pattern checks, isolation, and sandboxed serving rather than external AV signatures.
 5. **Single-process SQLite**: `node:sqlite` (`DatabaseSync`) emits an `ExperimentalWarning` on Node.js 22.x and is not designed for concurrent multi-node horizontal scaling.
 6. **No independent security audit**: Controls are verified by automated unit/integration tests and code inspection only — not by third-party penetration testing or formal certification.
-7. **Manual assistive-technology & CI visual testing pending**: Real headless Chromium QA (`docs/BROWSER_QA_REPORT.md`) and automated `axe-core`/contrast/keyboard verification (`npm run a11y`: `0` violations across 17 states, `0` contrast failures <4.5:1) have been completed locally, and the 14 affected UI screenshots in [`docs/portfolio-assets/SCREENSHOT_GALLERY.md`](docs/portfolio-assets/SCREENSHOT_GALLERY.md) have been recaptured (`11-security-architecture.png` unchanged). Manual screen-reader testing (NVDA/VoiceOver), formal WCAG certification, and CI-integrated Playwright regression checks have not yet been executed.
+7. **Manual assistive-technology review pending**: Playwright + axe-core accessibility, contrast, keyboard, runtime, and responsive checks now run in CI (`npm run a11y`: 0 axe violations and 0 contrast failures across 17 states in the latest local verification). Manual screen-reader testing (NVDA/VoiceOver) and formal WCAG certification have not been performed.
 8. **Live PDF HTML re-render**: `GET /api/v1/reports/:id/preview?mode=html` intentionally re-renders HTML from current SQLite data rather than rasterizing the archived PDF; warning banners mark it as non-immutable.
 
 ---
 
-## 13. Responsible Use & Vulnerability Reporting
+## 14. Responsible Use & Vulnerability Reporting
 
 Test only systems you own or hold explicit written authorization to assess. If you discover a security defect in SentinelX itself, please report it privately via the repository maintainer's GitHub profile or issue tracker with minimal reproduction steps and no sensitive target data.
