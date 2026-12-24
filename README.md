@@ -10,6 +10,7 @@ A local, security-hardened web application security assessment, vulnerability tr
 - **[Architecture & Data Flow](docs/ARCHITECTURE.md)** ([SVG Diagram](docs/architecture-diagram.svg))
 - **[Security Policy & Controls](SECURITY.md)**
 - **[Local Application Threat Model](docs/THREAT_MODEL.md)**
+- **[Final Demonstration & Reproducibility Guide](docs/DEMO_GUIDE.md)**
 - **[Academic Project Overview (UK MSc Portfolio)](docs/PROJECT_OVERVIEW.md)**
 - **[Technical Portfolio Summary & CV/LinkedIn Copy](docs/PORTFOLIO_SUMMARY.md)**
 - **[Deployment Readiness Review](docs/DEPLOYMENT_READINESS.md)**
