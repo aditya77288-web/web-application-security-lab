@@ -1,7 +1,7 @@
 {
   "name": "web-application-security-lab",
   "version": "1.0.0",
-  "description": "OWASP Juice Shop web application security assessment documentation, evidence viewer, and interactive parameterized SQL demonstration.",
+  "description": "Local single-user web application security assessment, evidence integrity, retesting, and reporting lab.",
   "type": "module",
   "main": "server.js",
   "scripts": {
