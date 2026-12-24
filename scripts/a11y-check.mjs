@@ -147,7 +147,9 @@ async function measureContrastList(page, items) {
       el.style.color = 'transparent';
     }, item.selector);
     await page.waitForTimeout(40);
-    const clipX = Math.max(0, Math.floor(info.left + info.width / 2) - 4);
+    // Sample the element's right-side padding, not the glyph at its center.
+    // This avoids treating the text's own anti-aliased pixels as the background.
+    const clipX = Math.max(0, Math.floor(info.left + info.width - 8));
     const clipY = Math.max(0, Math.floor(info.top + info.height / 2) - 4);
     const png = await page.screenshot({
       type: 'png',
