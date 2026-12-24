@@ -58,6 +58,7 @@ describe('Security headers and server hardening', () => {
     const body = await res.json();
     assert.equal(body.status, 'ok');
     assert.equal(body.service, 'sentinelx-web-lab');
+    assert.equal(body.checks.database, 'ok');
   });
 
   it('returns 204 for /favicon.ico and JSON 404 for unknown API routes', async () => {
