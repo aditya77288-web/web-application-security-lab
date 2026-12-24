@@ -271,14 +271,18 @@ body {
   font-weight: 600;
 }
 
-/* Theme-specific foregrounds are explicit because the animated lens changes
-   its surface between themes and theme-level tab rules have higher specificity. */
+/* Keep the selected tab's surface opaque so the animated glass lens and
+   ambient gradients cannot reduce its text contrast. */
 :root[data-theme="dark"] .nav-track .nav-tab.is-active {
-  color: #ffffff;
+  color: #ffffff !important;
+  background-color: #1f3a5f !important;
+  background-image: none !important;
 }
 
 :root[data-theme="light"] .nav-track .nav-tab.is-active {
-  color: #101827;
+  color: #10233f !important;
+  background-color: #e5efff !important;
+  background-image: none !important;
 }
 
 .nav-actions {
