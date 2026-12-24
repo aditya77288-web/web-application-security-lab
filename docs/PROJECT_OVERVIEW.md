@@ -101,6 +101,10 @@ Verification combines automated integration/security testing with static checks 
 - **Manual assistive-technology review pending**: Playwright + axe-core accessibility, contrast, keyboard, runtime, and responsive checks run in CI across 17 UI states. Manual screen-reader verification (NVDA/VoiceOver) and formal WCAG certification have not been performed.
 - **No dynamic DOCX generation**: Only the preserved original `.docx` report is downloadable in Word format.
 
+## 12. Demonstration & Reproducibility
+
+A repeatable clean-install procedure, local startup check, 8–10 minute walkthrough, portfolio evidence checklist, runtime-data reset procedure, and accurate claims/limitations are documented in [`docs/DEMO_GUIDE.md`](DEMO_GUIDE.md).
+
 ## 12. Future Research & Engineering Directions
 
 The current project scope is intentionally personal, local, and single-user. The following are optional research extensions, not prerequisites for completing or presenting the current application:
