@@ -289,7 +289,8 @@ export function verifyAndClassifyEvidence({ buffer, originalFilename, claimedMim
 }
 
 export async function ensureVaultDir(vaultDir) {
-  await fs.mkdir(vaultDir, { recursive: true });
+  // Keep newly-created evidence storage private to the application user.
+  await fs.mkdir(vaultDir, { recursive: true, mode: 0o700 });
 }
 
 export function resolveSafeStoragePath(record, vaultDir) {
