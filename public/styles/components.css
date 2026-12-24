@@ -410,6 +410,10 @@
   box-shadow: var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.42);
 }
 
+:root[data-theme="light"] .btn-luminous {
+  background: linear-gradient(135deg, #4338ca, #1d4ed8 56%, #0e7490);
+}
+
 .btn-luminous:hover {
   filter: brightness(1.09);
   transform: translate3d(0, -1px, 0);

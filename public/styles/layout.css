@@ -345,6 +345,10 @@ body {
   border-radius: var(--radius-pill);
 }
 
+:root[data-theme="dark"] .footer-capsule {
+  color: #ffffff;
+}
+
 /* Floating mobile dock */
 .mobile-dock {
   display: none;
