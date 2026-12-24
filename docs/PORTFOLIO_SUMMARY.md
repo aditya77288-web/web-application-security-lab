@@ -39,25 +39,25 @@
 - **Minimal runtime dependencies (`express`, `pdfkit`)**: Reduced supply-chain attack surface and relied on built-in Node.js modules for SQLite, cryptography, zlib validation, HTTP tests, and syntax linting.
 - **Zero `innerHTML` in the client UI**: Every view renders strictly through `createElement` and `textContent`, reinforced by a restrictive CSP and `<iframe sandbox="" src="...">` previews backed by a dedicated preview-route `HTML_PREVIEW_CSP` header.
 - **Fail-closed validation & safe error handling**: Every endpoint validates types, bounds, enums, URL schemes, and calendar dates; malformed JSON and unexpected errors return safe `{ error, code }` JSON without leaking stack traces or filesystem paths.
-- **Honest security boundaries**: Rather than building fragile custom authentication, SentinelX explicitly restricts itself to local single-user operation and documents why public exposure is unsafe without external auth, RBAC, TLS, and rate limiting.
+- **Honest security boundaries**: SentinelX deliberately remains a personal, local, single-user educational/testing application. It binds to loopback by default and uses request-origin checks and an in-process per-IP rate limiter; authentication, RBAC, and network-facing deployment are outside the current scope.
 
 ---
 
 ## Testing Evidence
 
-- **Automated test suite (`npm test`)**: **56 tests across 16 suites — 56 passed, 0 failed** (covers API validation, SQLite CRUD, CVSS v3.1 math, restart persistence, multipart/upload spoofing, symlink refusal, retest locks, HTML/CSS escaping, PDF generation, corrupt-PNG non-hanging regression, SHA-256 tamper detection, and safe deletion).
-- **Syntax & build checks**: `npm run lint` checked **57 JS files** cleanly; `npm run build` verified **18 required files**.
+- **Automated test suite (`npm test`)**: **75 tests across 20 suites — 75 passed, 0 failed** (covers API validation, SQLite CRUD, CVSS v3.1 math, restart persistence, multipart/upload spoofing, symlink refusal, retest locks, HTML/CSS escaping, PDF generation, corrupt-PNG non-hanging regression, SHA-256 tamper detection, and safe deletion).
+- **Syntax & build checks**: `npm run lint` completed successfully; `npm run build` verified the required application files.
 - **Dependency audit**: `npm audit` reported **0 vulnerabilities**; `npm ci` verified reproducible lockfile installation.
-- **CI Pipeline**: `.github/workflows/ci.yml` executes `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
+- **CI Pipeline**: `.github/workflows/ci.yml` executes `npm ci`, `npm audit --audit-level=high`, lint, build, Playwright Chromium installation, automated tests, and browser accessibility/responsive checks on Node.js `22.x`.
 
 ---
 
 ## Known Limitations
 
-- Single-user local architecture (no built-in authentication, RBAC, TLS, or rate limiting).
+- Personal, single-user local architecture (no built-in authentication or RBAC). The app binds to loopback by default and includes in-process request protection; its built-in HTTP server does not provide TLS.
 - Not independently penetration-tested or externally certified.
 - Original OWASP Juice Shop lab scope covered one search endpoint and two basic XSS checks.
-- 15 verified Playwright Chromium portfolio screenshots are available in `docs/portfolio-assets/SCREENSHOT_GALLERY.md`; manual screen-reader verification and CI-integrated visual regression checks are not yet implemented.
+- 15 verified Playwright Chromium screenshots are available in `docs/portfolio-assets/SCREENSHOT_GALLERY.md`; automated Playwright + axe-core accessibility/responsive checks run in CI across 17 states. Manual screen-reader verification and formal WCAG certification remain outstanding.
 - Uses Node.js built-in `node:sqlite`, which emits an experimental runtime warning in Node 22.x.
 
 ---
