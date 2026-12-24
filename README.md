@@ -158,7 +158,7 @@ Idempotent startup seeding preserves `ASM-JUICE-001`, `F-01`, `T-02`, and `EV-OR
 | `GET` | `/api/v1/reports/:id/verify` | On-disk SHA-256 & byte-size integrity check |
 
 ### Preserved Legacy Endpoints
-- `GET /api/health` — Basic liveness response (`status`, `service`, `timestamp`)
+- `GET /api/health` — Liveness and SQLite readiness response (`status`, `service`, `timestamp`); returns HTTP 503 if the database probe fails
 - `GET /api/overview` — Original OWASP Juice Shop assessment overview JSON
 - `GET /api/evidence` — Original five preserved screenshots with SHA-256 checksums
 - `GET /evidence/:filename` — Allowlisted raw screenshot serving with sandbox CSP
@@ -257,7 +257,7 @@ npm run a11y     # Runs repeatable Playwright + axe-core, contrast, keyboard & r
 npm audit        # Checks npm dependencies for known advisories
 ```
 
-Latest verified suite run: **`67` tests across `20` suites — `67` passed, `0` failed**, **`60` JS files syntax-checked**, **`18` required build files verified**, **`0` `axe-core` violations across 17 scanned view/theme/dialog/viewport states**, **`0` measured contrast failures (<4.5:1)**, and **`0` npm audit vulnerabilities**. GitHub Actions CI runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x`.
+Latest recorded local verification: **`75` tests across `20` suites — `75` passed, `0` failed**, **`0` `axe-core` violations across 17 scanned application states**, **`0` measured contrast failures**, **`0` console errors**, **`0` failed requests**, **`0` external requests**, **`0` horizontal-overflow issues**, and **`0` vulnerabilities** in the `npm audit --audit-level=high` run. GitHub Actions CI runs dependency installation and audit, lint, build, Playwright Chromium installation, automated tests, and browser accessibility/responsive checks on Node.js `22.x`.
 
 ## 19. Screenshots
 
