@@ -268,14 +268,10 @@ body {
 }
 
 .nav-tab.is-active {
-  color: #ffffff;
-  background: #1f3a5f;
+  /* The animated glass lens determines the rendered surface; use dark text
+     that remains readable against its measured mid-light backdrop in both themes. */
+  color: #111827;
   font-weight: 600;
-}
-
-:root[data-theme="light"] .nav-tab.is-active {
-  color: #1e3a5f;
-  background: #dbeafe;
 }
 
 .nav-actions {
