@@ -327,8 +327,16 @@ export function validateFindingPayload(body, { partial = false } = {}) {
   }
 
   const severity = validateEnum(body.severity, SEVERITIES, 'severity', false);
-  if (severity !== undefined) out.severity = severity;
-  else if (!partial && out.severity === undefined) out.severity = 'Medium';
+  // A supplied CVSS vector is authoritative over a contradictory manual severity.
+  // Without a vector (or when clearing one), retain the explicitly selected severity.
+  if (
+    severity !== undefined &&
+    (body.cvssVector === undefined || body.cvssVector === null || body.cvssVector === '')
+  ) {
+    out.severity = severity;
+  } else if (!partial && out.severity === undefined) {
+    out.severity = 'Medium';
+  }
 
   return out;
 }
