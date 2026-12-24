@@ -105,7 +105,7 @@ Verification combines automated integration/security testing with static checks 
 
 A repeatable clean-install procedure, local startup check, 8–10 minute walkthrough, portfolio evidence checklist, runtime-data reset procedure, and accurate claims/limitations are documented in [`docs/DEMO_GUIDE.md`](DEMO_GUIDE.md).
 
-## 12. Future Research & Engineering Directions
+## 13. Future Research & Engineering Directions
 
 The current project scope is intentionally personal, local, and single-user. The following are optional research extensions, not prerequisites for completing or presenting the current application:
 1. **External scanner ingestion**: Import normalized SARIF / OWASP ZAP / Burp Suite findings with provenance tagging while preserving provisional-versus-confirmed workflows.
