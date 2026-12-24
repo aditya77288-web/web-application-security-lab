@@ -40,5 +40,11 @@ jobs:
       - name: Run build verification
         run: npm run build
 
+      - name: Install Chromium for browser accessibility checks
+        run: npx playwright install --with-deps chromium
+
       - name: Run automated tests
         run: npm test
+
+      - name: Run browser accessibility and responsive checks
+        run: npm run a11y
