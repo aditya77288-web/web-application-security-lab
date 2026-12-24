@@ -268,10 +268,17 @@ body {
 }
 
 .nav-tab.is-active {
-  /* The animated glass lens determines the rendered surface; use dark text
-     that remains readable against its measured mid-light backdrop in both themes. */
-  color: #111827;
   font-weight: 600;
+}
+
+/* Theme-specific foregrounds are explicit because the animated lens changes
+   its surface between themes and theme-level tab rules have higher specificity. */
+:root[data-theme="dark"] .nav-track .nav-tab.is-active {
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .nav-track .nav-tab.is-active {
+  color: #101827;
 }
 
 .nav-actions {
