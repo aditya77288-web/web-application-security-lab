@@ -316,9 +316,9 @@ export function validateFindingPayload(body, { partial = false } = {}) {
       out.cvssVersion = calc.version;
       out.cvssVector = calc.vector;
       out.cvssScore = calc.baseScore;
-      if (body.severity === undefined) {
-        out.severity = calc.severity;
-      }
+      // The CVSS vector is authoritative: never allow a client-supplied
+      // severity to contradict the server-calculated base score.
+      out.severity = calc.severity;
     }
   } else if (!partial) {
     out.cvssVersion = null;
