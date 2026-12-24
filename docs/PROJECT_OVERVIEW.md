@@ -75,11 +75,12 @@ SentinelX was delivered across five incremental engineering phases:
 
 Verification combines automated integration/security testing with static checks and live HTTP smoke testing:
 
-- **Automated test runner (`node --test tests/*.test.js`)**: Seven test files (`20` suites, `67` tests) covering API contracts, Phase 2 CRUD/CVSS/restart persistence, Phase 3 vault/retesting/lifecycle enforcement, Phase 5 PDF/HTML reporting/escaping/tamper detection, security regressions (multipart malformation, symlink rejection, prototype-pollution keys, corrupt PNG non-hanging regression), P1 hardening regressions (default binding, `HOST` override, clickjacking headers, self-hosted fonts, live PDF HTML preview warning, archived PDF SHA-256 integrity), and final hardening regressions (validated `TRUST_PROXY=false` default and multipart cleanup/keep-alive safety).
-- **Syntax & build verification**: `npm run lint` runs `node --check` across `server.js`, `src/`, `public/js/`, and `tests/`; `npm run build` checks presence of 18 required application, script, and original report files.
-- **Supply-chain audit**: `npm audit` verifies zero known vulnerabilities across installed npm dependencies; `npm ci` confirms lockfile reproducibility.
-- **GitHub Actions CI (`.github/workflows/ci.yml`)**: Runs `npm ci`, `npm run lint`, `npm run build`, and `npm test` on Node.js `22.x` for pushes and pull requests to `main`.
-- **Static DOM sink check**: Automated `grep` confirms zero `innerHTML`/`outerHTML`/`document.write`/`eval` or blocking browser dialog calls in frontend views.
+- **Automated test runner (`node --test tests/*.test.js`)**: The latest verified local run passed `75` tests with `0` failures across `20` suites, covering API contracts, SQLite persistence and CRUD, CVSS v3.1 calculations, evidence uploads and integrity, retest lifecycle enforcement, report generation and escaping, request-origin protections, rate limiting, and regression cases for malformed multipart streams, symlinks, prototype-pollution keys, and corrupt PNG handling.
+- **Syntax & build verification**: `npm run lint` runs syntax checks across `server.js`, `src/`, `public/js/`, and `tests/`; `npm run build` verifies required application, script, and original report files.
+- **Supply-chain audit**: The latest verified `npm audit --audit-level=high` run reported zero vulnerabilities; `npm ci` verifies lockfile-based installation.
+- **GitHub Actions CI (`.github/workflows/ci.yml`)**: Runs dependency installation and audit, lint, build, Playwright Chromium installation, automated tests, and browser accessibility/responsive checks on Node.js `22.x` for pushes and pull requests to `main`.
+- **Browser verification**: The Playwright + axe-core check covers 17 application states; the latest verified local run reported zero axe violations, zero contrast failures, zero console errors, zero failed requests, zero external requests, and zero horizontal-overflow issues.
+- **Static DOM sink check**: Automated checks confirm zero `innerHTML`/`outerHTML`/`document.write`/`eval` usage in frontend views.
 
 ## 10. Results Supported by Project Evidence
 
@@ -88,26 +89,25 @@ Verification combines automated integration/security testing with static checks 
   - `F-01` (*Database Error Detail Disclosure / Potential SQL Injection*): `Medium`, **Provisional**, `Open`, unscored (no CVSS vector fabricated). Screenshot evidence shows an HTTP 500 exposing SQLite error text; does not conclusively demonstrate exploitable SQL injection.
   - `T-02` (*Basic Cross-Site Scripting (XSS) Checks*): `Informational`, **Not Demonstrated**, `Open`, unscored (two basic payloads did not trigger alerts; does not prove target-wide XSS absence).
   - `EV-ORIG-01` through `EV-ORIG-05`: Verified identical SHA-256 digests between root historical copies and `evidence/*.png.png`, plus matching `.docx` digest between root and `reports/`.
-- **Automated verification (executed locally after Accessibility & Final Hardening)**: `67` tests across `20` suites passing (`0` failed), `0` npm audit vulnerabilities, `60` JS files syntax-checked, `18` required build files verified, `0` `axe-core` violations across 17 scanned states (`npm run a11y`), and `0` measured contrast failures (<4.5:1).
+- **Automated verification (executed locally after Accessibility & Final Hardening)**: `75` tests across `20` suites passing (`0` failed), `0` vulnerabilities in the latest `npm audit --audit-level=high` run, `0` `axe-core` violations across 17 scanned states, `0` measured contrast failures, `0` console errors, `0` failed requests, `0` external requests, and `0` horizontal-overflow issues in the latest verified browser run.
 - **Security defect discovered and fixed during Phase 5 testing**: Passing a corrupt PNG with an invalid zlib checksum caused `pdfkit@0.21.0` to hang inside `doc.image()`. Adding structural PNG chunk + `zlib.inflateSync` pre-validation resolved the hang permanently and is covered by a regression test.
 
 ## 11. Limitations
 
-- **Single-user local workspace**: No authentication, RBAC, TLS termination, or rate limiting.
+- **Single-user local workspace**: No authentication or RBAC; the app binds to `127.0.0.1` by default and includes same-origin/Fetch Metadata request checks plus an in-process per-IP API rate limiter. The built-in server uses plain HTTP; TLS/HSTS are intentionally outside the local-only application boundary.
 - **Narrow original target scope**: Historical OWASP Juice Shop testing covered a single search endpoint and two basic XSS checks — it is not a full web application penetration test.
 - **Experimental SQLite binding**: Built-in `node:sqlite` emits an experimental runtime warning in Node.js 22.x.
 - **PDF image support**: Inline PDF embedding supports verified PNG and JPEG images up to 2 MB; WebP evidence is listed by metadata and SHA-256 hash.
-- **Manual assistive-tech & CI visual checks pending**: Real Chromium browser QA (`docs/BROWSER_QA_REPORT.md`) and automated `axe-core`/contrast/keyboard checks (`npm run a11y`) were completed locally, and the 14 affected UI screenshots in `docs/portfolio-assets/SCREENSHOT_GALLERY.md` were recaptured (`11-security-architecture.png` unchanged). Manual screen-reader verification (NVDA/VoiceOver), formal WCAG certification, and CI-integrated visual regression checks have not yet been performed.
+- **Manual assistive-technology review pending**: Playwright + axe-core accessibility, contrast, keyboard, runtime, and responsive checks run in CI across 17 UI states. Manual screen-reader verification (NVDA/VoiceOver) and formal WCAG certification have not been performed.
 - **No dynamic DOCX generation**: Only the preserved original `.docx` report is downloadable in Word format.
 
 ## 12. Future Research & Engineering Directions
 
-1. **Identity & multi-user access control**: Adding proper session-based authentication, RBAC (e.g., tester, reviewer, read-only stakeholder), CSRF protection, and audit actor attribution.
-2. **External scanner ingestion**: Safely importing normalized SARIF / OWASP ZAP / Burp Suite findings with provenance tagging while preserving provisional-vs-confirmed workflows.
-3. **Database portability**: Migrating the repository interface to PostgreSQL for concurrent multi-user deployments while keeping SQLite as the zero-config local profile.
-4. **CI-integrated browser & assistive-tech verification**: Integrating Playwright/`axe-core` end-to-end and visual regression checks into CI and conducting manual screen-reader testing (NVDA/VoiceOver).
-5. **Malware & sandbox scanning**: Integrating optional isolated AV scanning (e.g., ClamAV) for evidence uploads in collaborative deployments.
-6. **Digital signing of exported reports**: Supporting detached cryptographic signatures (e.g., Ed25519 / Sigstore-style attestation) to complement SHA-256 integrity checks.
+The current project scope is intentionally personal, local, and single-user. The following are optional research extensions, not prerequisites for completing or presenting the current application:
+1. **External scanner ingestion**: Import normalized SARIF / OWASP ZAP / Burp Suite findings with provenance tagging while preserving provisional-versus-confirmed workflows.
+2. **Manual accessibility review**: Conduct NVDA/VoiceOver testing and document any findings alongside the existing automated CI checks.
+3. **Report authenticity**: Explore detached digital signatures (for example, Ed25519) to complement existing SHA-256 integrity verification.
+4. **Expanded deployment model (only if scope changes)**: Reassess identity, authorization, TLS termination, persistent storage, and shared abuse controls before considering any network-facing or multi-user deployment.
 
 ## 13. Conclusion
 
